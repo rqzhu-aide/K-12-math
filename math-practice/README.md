@@ -5,10 +5,14 @@
 ## Start practicing online
 
 1. Review and accept the use agreement when prompted. A parent or legal guardian must accept for a child and supervise their practice. [Privacy and use agreement](https://math-practice.ailleo.net/agreement.html)
-2. Choose **Try a problem**, or open **Browse → By topic** to follow a concept. To browse by source, open **Browse → By source → Question bank** and choose Chinese curriculum, AMC contests or GSM8K. Choose **Other** to see the remaining collections under **Question repository**.
-3. Enter your answer and reasoning. Choose **Submit answer** for an answer-key check where available, or open **Explore solution** at any time. Basic practice requires no model connection.
+2. Use **Find a problem** to choose how to browse. Once a question is open, choose **Browse** to return to the picker.
 
-On the website, drafts stay in the open tab. The browser saves submitted work and any problems you mark to revisit.
+   - Choose **By source** and select a **Question bank**. Choose **Other** to see additional collections under **Question repository**. Set any filters you want, then select a **Problem** or choose **Try a problem** to start within those filters.
+   - Choose **By topic** and select a **Practice path** and a concept or standard. Choose **Find practice** and open a result. **Previous** and **Next in this set** follow the topic results.
+
+3. Enter your answer and, if you wish, your reasoning. Choose **Submit answer** for an answer-key check where available, or choose **Explore solution** to see the worked solution. Basic practice requires no model connection.
+
+Unsubmitted work stays in the open tab until you reload or close it. The browser saves submitted work and any problems you mark to revisit.
 
 For an app icon, use your browser’s **Install** option where available. On iPhone, open the site in Safari and choose **Share → Add to Home Screen**. New questions still load online.
 
@@ -16,11 +20,11 @@ For an app icon, use your browser’s **Install** option where available. On iPh
 
 Open **Settings → Math Tutor LLM** for feedback on submitted answers and reasoning, with hints when needed. Enter your OpenAI-compatible **Provider API URL**, **API Key** if required, and **Model Name**. Choose **Test Connection**, then **Save Settings**. Choose a model with image support for diagram questions.
 
-Your browser sends requests directly to your provider, which must allow requests from the Math Practice website (CORS). The key stays in the tab session. Your provider’s charges and data-use terms apply. ChatGPT account sign-in is available in the [desktop app](#optional-ai-connections).
+Your browser sends requests directly to your provider, which must allow requests from the Math Practice website (CORS). Your saved provider URL and model are available in a new tab. If the status shows **API key needed**, reenter the key in **Settings → Math Tutor LLM**, then test and save. The key stays in the tab session. Your provider’s charges and data-use terms apply. ChatGPT account sign-in is available in the [desktop app](#optional-ai-connections).
 
 ### Optional Ailleo Math Practice Service
 
-Open **Settings → Ailleo Math Practice Service** and choose **Agree and enable** to turn on all three features together. This setting is independent of your tutor connection.
+Open **Settings → Ailleo Math Practice Service** and choose **Read service agreement**. Read to the end, then choose **Agree and enable service** to turn on all three features together. Use **Check connection** under **Service connection** to check reachability. The check sends no audio or practice data. This setting is independent of your tutor connection.
 
 - **Speech-to-Text LLM** turns a recording into an editable draft.
 - **Sentiment Check LLM**, when available, reads the question and original transcript before you edit or submit. It comments on clarity and confidence or frustration expressed in words. The tutor receives the reasoning you submit.
