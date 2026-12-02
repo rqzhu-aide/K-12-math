@@ -10,10 +10,12 @@
     unconfigured: 'Connect your own tutor in Settings for reasoning feedback.',
     untested: 'Your tutor is configured. Test the connection or submit your work.',
     ready: 'Your tutor completed a structured review.',
+    needsKey: 'Re-enter your API key in Settings to use this tutor in this tab.',
     url: 'Use an HTTPS API URL, or HTTP on this computer, separate from this website.',
     apiNetwork: 'The API could not be reached from this browser. Check its URL and browser access (CORS). For a local API, allow this site to access your computer when prompted.',
     forthcoming: 'ChatGPT login is forthcoming. Connect with your provider URL and API key for now.',
     auth: 'The API rejected this key. Check your key in Settings and test again.',
+    authMissing: 'Enter an API key for this provider in Settings and try again.',
     denied: 'The API denied this request. Check access to the selected model.',
     missing: 'The API endpoint was not found. Check the API base URL in Settings.',
     limit: 'The API reached a usage or rate limit. Check your provider account and retry.',
@@ -38,10 +40,12 @@
     [messages.unconfigured]: '在设置中连接你自己的辅导模型，以获取推理反馈。',
     [messages.untested]: '已配置你的辅导模型。请测试连接或提交作答。',
     [messages.ready]: '你的辅导模型已完成结构化点评。',
+    [messages.needsKey]: '请在设置中重新输入 API 密钥，以在当前标签页使用此辅导模型。',
     [messages.url]: '请使用 HTTPS API 地址，或本机的 HTTP 地址，并与本站地址分开。',
     [messages.apiNetwork]: '浏览器无法连接 API。请检查地址与浏览器访问权限（CORS）。如果使用本机 API，请在浏览器提示时允许本站访问你的电脑。',
     [messages.forthcoming]: 'ChatGPT 登录即将推出。请先使用服务商网址和 API 密钥连接。',
     [messages.auth]: 'API 拒绝了此密钥。请在设置中检查密钥后重新测试。',
+    [messages.authMissing]: '请在设置中输入此服务商的 API 密钥后重试。',
     [messages.denied]: 'API 拒绝了此请求。请检查所选模型的访问权限。',
     [messages.missing]: '未找到 API 端点。请检查设置中的 API 基础地址。',
     [messages.limit]: 'API 已达到用量或速率限制。请检查服务商账户后重试。',
@@ -79,26 +83,63 @@
       sessionStorage.setItem(VERIFIED, JSON.stringify({key: identity(settings)}));
     } catch (_) {}
   }
-  function getSettings() {
-    const saved = stored(SETTINGS, true), secrets = stored(SECRETS);
-    return {method: 'api', baseUrl: typeof saved.baseUrl === 'string' ? saved.baseUrl : defaults.baseUrl,
-      model: saved.method === 'chatgpt' ? '' : clean(saved.model), apiKey: clean(secrets.apiKey)};
+  function providerUrl(baseUrl) {
+    try { return endpoint({baseUrl}).href.replace(/\/+$/, ''); } catch (_) { return ''; }
   }
-  function normalized(value) {
+  function sameProvider(first, second) {
+    const url = providerUrl(first);
+    return !!url && url === providerUrl(second);
+  }
+  function savedSettings(saved) {
+    const baseUrl = typeof saved.baseUrl === 'string' ? saved.baseUrl : defaults.baseUrl;
+    const secrets = stored(SECRETS), provider = providerUrl(baseUrl);
+    return {method: 'api', baseUrl, model: saved.method === 'chatgpt' ? '' : clean(saved.model),
+      apiKey: provider && provider === secrets.baseUrl ? clean(secrets.apiKey) : ''};
+  }
+  function getSettings() { return savedSettings(stored(SETTINGS, true)); }
+  function normalized(value, current) {
     if (value && value.method === 'chatgpt') throw new Error(messages.forthcoming);
-    const settings = {...getSettings(), ...value};
-    return {method: 'api', baseUrl: clean(settings.baseUrl), model: clean(settings.model), apiKey: clean(settings.apiKey)};
+    const settings = {...current, ...value}, baseUrl = clean(settings.baseUrl);
+    const keepKey = Object.hasOwn(value || {}, 'apiKey') || sameProvider(baseUrl, current.baseUrl);
+    return {method: 'api', baseUrl, model: clean(settings.model), apiKey: keepKey ? clean(settings.apiKey) : ''};
+  }
+  function missingSavedKey(settings, current, saved) {
+    return !settings.apiKey && !current.apiKey && saved.keyRequired === true
+      && sameProvider(settings.baseUrl, current.baseUrl);
+  }
+  function requiresOpenAIKey(baseUrl) {
+    const url = providerUrl(baseUrl);
+    return url === 'https://api.openai.com' || url.startsWith('https://api.openai.com/');
+  }
+  function requestSettings(value) {
+    const saved = stored(SETTINGS, true), current = savedSettings(saved);
+    const settings = normalized(value, current);
+    if (missingSavedKey(settings, current, saved)) throw new Error(messages.needsKey);
+    if (!settings.apiKey && requiresOpenAIKey(settings.baseUrl)) throw new Error(messages.authMissing);
+    return settings;
   }
   function changed() {
     if (window.dispatchEvent && typeof CustomEvent !== 'undefined') window.dispatchEvent(new CustomEvent('math-practice-online-change'));
   }
+  function persist(settings, keyRequired) {
+    const previousSecrets = sessionStorage.getItem(SECRETS);
+    sessionStorage.setItem(SECRETS, JSON.stringify({apiKey: settings.apiKey, baseUrl: providerUrl(settings.baseUrl)}));
+    try {
+      localStorage.setItem(SETTINGS, JSON.stringify({method: 'api', baseUrl: settings.baseUrl, model: settings.model, keyRequired}));
+    } catch (error) {
+      if (previousSecrets === null) sessionStorage.removeItem(SECRETS);
+      else sessionStorage.setItem(SECRETS, previousSecrets);
+      throw error;
+    }
+  }
   function saveSettings(value) {
-    const settings = normalized(value);
+    const saved = stored(SETTINGS, true), current = savedSettings(saved);
+    const settings = normalized(value, current);
     // URL userinfo and query strings can contain credentials; never persist them.
     if (settings.baseUrl) endpoint(settings);
+    const keyRequired = !!settings.apiKey || missingSavedKey(settings, current, saved);
     try {
-      localStorage.setItem(SETTINGS, JSON.stringify({method: 'api', baseUrl: settings.baseUrl, model: settings.model}));
-      sessionStorage.setItem(SECRETS, JSON.stringify({apiKey: settings.apiKey}));
+      persist(settings, keyRequired);
     } catch (_) { throw new Error(messages.storage); }
     const verified = stored(VERIFIED);
     if (verified.key && verified.key !== identity(settings)) resetVerification();
@@ -124,18 +165,19 @@
       return url.href;
     });
   }
-  function status() {
-    const settings = getSettings();
-    let configured = false, message = messages.unconfigured;
-    try {
-      endpoint(settings);
-      configured = !!settings.model;
-      if (configured) message = messages.untested;
-    } catch (_) {}
+  function connectionStatus(settings, saved) {
+    const hasModel = !!settings.model && !!providerUrl(settings.baseUrl);
+    const missingKey = hasModel && !settings.apiKey && (saved.keyRequired === true || requiresOpenAIKey(settings.baseUrl));
+    const configured = hasModel && !missingKey;
     const verified = stored(VERIFIED);
     const ready = configured && verified.key === identity(settings);
-    if (ready) message = messages.ready;
-    return {configured, ready, message, model: settings.model};
+    const message = missingKey ? (saved.keyRequired === true ? messages.needsKey : messages.authMissing)
+      : ready ? messages.ready : configured ? messages.untested : messages.unconfigured;
+    return {configured, ready, needsKey: missingKey, message, model: settings.model};
+  }
+  function status() {
+    const saved = stored(SETTINGS, true);
+    return connectionStatus(savedSettings(saved), saved);
   }
   function abortError() { const error = new Error('Aborted'); error.name = 'AbortError'; return error; }
   function active(signal) { if (signal && signal.aborted) throw abortError(); }
@@ -177,6 +219,7 @@
       let body;
       try { body = await response.json(); } catch (_) {}
       active(options.signal);
+      if (response.status === 401) throw new Error(options.headers?.Authorization ? messages.auth : messages.authMissing);
       const failure = body && body.error;
       const code = failure && failure.code, parameter = failure && failure.param;
       if (code === 'model_not_found') throw new Error(messages.modelUnavailable);
@@ -191,14 +234,14 @@
           && ['max_tokens', 'max_completion_tokens', 'reasoning_effort', 'response_format', 'messages', 'messages[0].role', 'model'].includes(parameter)) throw new Error(messages.requestFormat);
       if (response.status === 400) throw new Error(messages.invalidRequest);
       if (response.status >= 500) throw new Error(messages.unavailable);
-      throw new Error(({401: messages.auth, 403: messages.denied, 404: messages.missing, 429: messages.limit})[response.status] || messages.apiError);
+      throw new Error(({403: messages.denied, 404: messages.missing, 429: messages.limit})[response.status] || messages.apiError);
     }
     try { const value = await response.json(); active(options.signal); return value; }
     catch (error) { if (error.name === 'AbortError') throw error; throw new Error(messages.unreadable); }
   }
   async function account() { throw new Error(messages.forthcoming); }
   async function models(value, options = {}) {
-    const settings = normalized(value);
+    const settings = requestSettings(value);
     return timed(options.signal, async signal => {
       const [url, fallbackUrl] = apiEndpoints(settings, 'models');
       const result = await json(url, {method: 'GET', signal,
@@ -345,7 +388,7 @@
     return text;
   }
   async function test(value, options = {}) {
-    const settings = normalized(value);
+    const settings = requestSettings(value);
     resetVerification(); changed(); const started = epoch();
     const result = await timed(options.signal, async signal => {
       const data = await contract(signal);
@@ -403,50 +446,65 @@
   }
   function assessment(body, question) {
     const Answers = window.MathPracticeAnswers, known = Answers.classify(question, body.answer), note = Answers.gradingNotice(question);
+    const staticPractice = Answers.isStaticPractice(question, body.bank);
     const common = {questionId: question.id, answer: Answers.copy(body.answer), revisionId: body.turn && body.turn.revisionId,
       curriculumLayer: body.curriculumLayer, curriculumNodeId: body.curriculumNodeId};
     if (note !== null) return {...common, gradingStatus: 'disputed', gradingNote: note, category: 'cannot_judge', answerCategory: 'not_graded', answerCorrect: null};
     return {...common, category: 'cannot_judge', answerCategory: known || 'cannot_judge', exactAnswerCategory: known,
       answerCorrect: known === 'correct' ? true : known === 'wrong' ? false : null,
-      answerFormFeedback: Answers.formFeedback(question, body.answer), modelUsed: false, decisionConfigured: false, inferenceConfigured: status().configured, decisionRequests: 0};
+      answerFormFeedback: Answers.formFeedback(question, body.answer), modelUsed: false, decisionConfigured: false,
+      inferenceConfigured: !staticPractice && status().configured, decisionRequests: 0};
   }
   async function post(path, body, controller, question) {
     if (!question || question.id !== body.questionId) throw new Error(messages.context);
     active(controller && controller.signal);
+    const Answers = window.MathPracticeAnswers;
     const result = assessment(body, question);
     if (path === '/api/assessment' || result.gradingStatus === 'disputed') return result;
     if (path !== '/api/tutor') throw new Error(messages.unconfigured);
+    if (Answers.isStaticPractice(question, body.bank)) throw new Error(Answers.staticPracticeMessage);
+    const selfReview = Answers.isSelfReview(question);
     // Read saved credentials for every request, including retries after a settings edit.
-    const settings = getSettings();
+    const saved = stored(SETTINGS, true), settings = savedSettings(saved);
+    const connection = connectionStatus(settings, saved);
     const started = epoch();
-    if (!status().configured) throw new Error(messages.unconfigured);
+    if (!connection.configured) throw new Error(connection.message);
     try {
       const value = await timed(controller && controller.signal, async signal => {
         const data = await contract(signal), context = tutorContext(question);
         if (!context || !context.reference) throw new Error(messages.context);
         const teaching = await teachingContext(question, body, signal, context);
         const {names, images} = await figures(question, context.reference, signal);
-        const known = window.MathPracticeAnswers.classify(question, body.answer);
+        const known = selfReview ? null : result.exactAnswerCategory;
+        const reasoning = body.thoughts || (selfReview ? body.answer : '');
         const prompt = JSON.stringify({reference: {...context.reference, knownAnswerCorrect: known === 'correct' ? true : known === 'wrong' ? false : null, knownAnswerCategory: known},
-          studentSubmission: {answer: body.answer, reasoning: body.thoughts}, initialDecision: {reasoning: body.category, answer: body.answerCategory},
+          studentSubmission: {answer: body.answer, reasoning}, initialDecision: {reasoning: body.category, answer: body.answerCategory},
           practiceLanguage: question.language || 'en', teachingContext: teaching,
           reviewedCriterion: context.reviewedCriterion, turn: body.turn || {action: 'submit', assistance: 'unknown', previous: null}, attachedFiguresInOrder: names});
         const text = await infer(settings, prompt, data.instructions, data.schema, images, signal);
-        return {...result, ...validateReview(text, known, result.answerFormFeedback, question.language || 'en', !!body.thoughts), configured: true, inferenceConfigured: true};
+        const review = validateReview(text, known, result.answerFormFeedback, question.language || 'en', !!reasoning);
+        if (selfReview) Object.assign(review, {answerCategory: 'cannot_judge', answerCorrect: null});
+        return {...result, ...review, configured: true, inferenceConfigured: true};
       });
       markVerified(settings, started); changed(); return value;
     } catch (error) { if (stored(VERIFIED).key === identity(settings)) { resetVerification(); changed(); } throw error; }
   }
-  // Retire saved helper connections without forwarding an account model to an API.
   const previous = stored(SETTINGS, true), previousSecrets = stored(SECRETS);
-  if (previous.method === 'chatgpt' || 'companionUrl' in previous || 'companionToken' in previousSecrets) {
+  const retireCompanion = previous.method === 'chatgpt' || 'companionUrl' in previous || 'companionToken' in previousSecrets;
+  // Bind a legacy tab key once, while the browser still has the legacy provider settings.
+  const legacyKey = previous.keyRequired === undefined && previousSecrets.baseUrl === undefined
+    && providerUrl(previous.baseUrl) && clean(previousSecrets.apiKey);
+  if (retireCompanion || legacyKey) {
     try {
-      const current = getSettings();
-      localStorage.setItem(SETTINGS, JSON.stringify({method: 'api', baseUrl: current.baseUrl, model: current.model}));
-      sessionStorage.setItem(SECRETS, JSON.stringify({apiKey: current.apiKey}));
-      sessionStorage.removeItem(ACCOUNT);
+      const current = savedSettings(previous);
+      if (legacyKey) current.apiKey = legacyKey;
+      persist(current, !!current.apiKey || previous.keyRequired === true);
+      if (retireCompanion) sessionStorage.removeItem(ACCOUNT);
     } catch (_) { /* Reading questions and exact answer checks still work without storage. */ }
-    resetVerification();
+    if (retireCompanion) resetVerification();
   }
-  window.MathPracticeOnline = {getSettings, saveSettings, status, test, models, account, post};
+  window.addEventListener?.('storage', event => {
+    if (event.key === SETTINGS || event.key === SECRETS || event.key === null) changed();
+  });
+  window.MathPracticeOnline = {getSettings, saveSettings, sameProvider, status, test, models, account, post};
 })();

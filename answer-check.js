@@ -43,6 +43,20 @@
       return {n:a.n*b.d*(b.n<0n?-1n:1n),d:a.d*(b.n<0n?-b.n:b.n)};
     });
   }
+  function clockMinutes(value, allowMeridiem = true) {
+    var text = value.normalize('NFKC').trim();
+    var twelveHour = allowMeridiem && text.match(/^([0-9]{1,2})(?::([0-9]{2}))?[ \t]*([ap])\.?m\.?$/i);
+    if (twelveHour) {
+      var hour = Number(twelveHour[1]), minute = Number(twelveHour[2] || 0);
+      if (hour < 1 || hour > 12 || minute > 59) return null;
+      return (hour % 12 + (twelveHour[3].toLowerCase() === 'p' ? 12 : 0)) * 60 + minute;
+    }
+    var twentyFourHour = text.match(/^([0-9]{1,2}):([0-9]{2})$/)
+      || text.match(/^([0-9]{2})([0-9]{2})(?:[ \t]+hours)?$/i);
+    if (!twentyFourHour) return null;
+    var hours = Number(twentyFourHour[1]), minutes = Number(twentyFourHour[2]);
+    return hours < 24 && minutes < 60 ? hours * 60 + minutes : null;
+  }
   function formText(value, keepSpaces = false) {
     var text=keepSpaces ? value.normalize('NFKC').replace(/−/g, '-').trim() : normal(value, true);
     for (var pair of [['\\(','\\)'],['$','$']]) {
@@ -52,6 +66,7 @@
   }
   function formFeedback(q, answer) {
     if (typeof answer !== 'string') return '';
+    if (q.answerForm === 'clock-time-24h' && clockMinutes(answer) !== null && clockMinutes(answer, false) === null) return 'Use 24-hour time.';
     var text=formText(answer);
     if (q.answerForm==='decimal' && !/^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)$/.test(text)) return 'Write your final answer as a decimal numeral rather than a fraction or expression.';
     if (q.answerForm==='standard-monomial' && !/^[+-]?(?:[0-9]+(?:\.[0-9]*)?)?[A-Za-z]+$/.test(text)) return 'Write the numerical coefficient first and omit multiplication signs between the coefficient and letters.';
@@ -69,6 +84,21 @@
     return '';
   }
   function enforceForm(q, answer, category) { return category==='correct' && formFeedback(q,answer) ? 'partial' : category; }
+  // Public-site Oak material is available for display and local practice only.
+  function isStaticPractice(q, bank) {
+    return bank === 'oak' || q?.bank === 'oak' || q?.sourceId === 'oak'
+      || (typeof q?.id === 'string' && q.id.startsWith('oak__'));
+  }
+  function isSelfReview(q) { return q?.responseType === 'self'; }
+  function reviewRubric(q) {
+    if (!isSelfReview(q) || typeof q.answerRubric !== 'string') return '';
+    const rubric = q.answerRubric.trim();
+    return [
+      'Compare your answer and reasoning with the worked solution.',
+      'Compare your result and reasoning with a worked solution.'
+    ].includes(rubric) ? '' : rubric;
+  }
+  const staticPracticeMessage = 'This question uses local practice. You can check answers and open the solution here.';
   function gradingNotice(q) {
     if (typeof q.gradingNote === 'string' && q.gradingNote.trim()) return q.gradingNote;
     var source=q.gradingStatus==='disputed'?q:q.knowledgeGraph;
@@ -77,6 +107,7 @@
   }
   function classify(q, answer) {
     if (gradingNotice(q)!==null) return 'not_graded';
+    if (isSelfReview(q)) return null;
     var kind = q.responseType || 'choice';
     var accepted = responses(q);
     if (kind === 'multiSelect') {
@@ -91,8 +122,13 @@
     var caseSensitive = kind === 'short' && (monomial || accepted.some(symbolicKey));
     if ((q.rejectedAnswers || []).some(function(x){return sameKey(answer, x, caseSensitive);})) return 'wrong';
     if (kind === 'choice') return accepted.indexOf(answer)>=0 ? 'correct' : 'wrong';
-    if (kind === 'self') return null;
     if (kind === 'short') {
+      if (q.answerForm === 'clock-time' || q.answerForm === 'clock-time-24h') {
+        if (!answer.trim()) return null;
+        var time = clockMinutes(answer);
+        if (time === null || !accepted.some(function(key) { return clockMinutes(key) === time; })) return 'wrong';
+        return enforceForm(q, answer, 'correct');
+      }
       if (accepted.some(function(x){return sameKey(answer, x, caseSensitive);})) return enforceForm(q,answer,'correct');
       if (monomial) {
         var withoutSigns=formText(answer).replace(/\*|·|×|\\times|\\cdot/g,'');
@@ -150,6 +186,7 @@
   }
   function check(q, answer) { var category=classify(q,answer);return category==='correct'?true:category==='wrong'?false:null; }
   root.MathPracticeAnswers = {check: check, classify: classify, formFeedback: formFeedback, enforceForm: enforceForm, gradingNotice: gradingNotice,
+    isStaticPractice, isSelfReview, reviewRubric, staticPracticeMessage,
     responses:responses,same:same,hasAnswer:hasAnswer,copy:copy,format:format,choiceIds:choiceIds};
   if (typeof module !== 'undefined') module.exports = root.MathPracticeAnswers;
 })(typeof window === 'undefined' ? globalThis : window);

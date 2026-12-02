@@ -21,6 +21,9 @@
     'Choose by mathematical idea, without a grade level.': '按数学概念选择，不限年级。',
     'Placements follow this curriculum. Related practice may include ideas beyond a standard.': '年级和教材安排沿用该课程。相关练习可能涉及课程标准以外的概念。',
     'Finding linked practice…': '正在查找关联练习…',
+    'Could not load all linked questions. Select Find practice to try again.': '未能加载全部关联题目。请选择“查找练习”重试。',
+    'Could not load more linked questions. Try again.': '未能加载更多关联题目，请重试。',
+    'No more linked questions in this direction.': '该方向没有更多关联题目。',
     'No questions on this page are installed. Choose another results page.': '尚未安装此页中的题目。请选择其他结果页。',
     'No practice is linked to this standard yet. Choose another concept or use the By source tab.': '此课程标准尚未关联练习。请选择其他概念或使用“按来源”选项卡。',
     'No linked questions are installed for this selection. Use the By source tab.': '尚未安装此选项的关联题目。请使用“按来源”选项卡。',
@@ -50,12 +53,18 @@
         this.state = {layer: this.n.practicePath.value, nodeId: ''}; this.questionScope = null; this.n.pathFilter.value = '';
         this.persist(); if (this.o.changed) this.o.changed(); this.load();
       });
-      this.n.pathFilter.addEventListener('input', () => { const previous = this.state.nodeId; this.clearResults(); if (this.nodes.length) this.renderOptions(); this.persist(); if (previous !== this.state.nodeId && this.o.changed) this.o.changed(); });
+      this.n.pathFilter.addEventListener('input', () => {
+        const previous = this.state.nodeId;
+        this.clearResults();
+        if (this.nodes.length) this.renderOptions();
+        this.persist();
+        if (previous !== this.state.nodeId) { this.clearSelection(); if (this.o.changed) this.o.changed(); }
+      });
       this.n.pathConcept.addEventListener('change', () => {
         this.state.nodeId = this.n.pathConcept.value; this.questionScope = null; this.persist(); this.clearResults(); this.describe();
         if (this.o.changed) this.o.changed();
       });
-      this.n.pathFind.addEventListener('click', () => this.find());
+      this.n.pathFind.addEventListener('click', () => this.find(this.pageState?.offset || 0));
       this.n.pathPage.addEventListener('change', () => this.find(Number(this.n.pathPage.value)));
       if (window.addEventListener) window.addEventListener('languagechange', () => this.renderLanguage());
       this.load();
@@ -65,6 +74,61 @@
       if (arguments.length && (!this.questionScope || this.questionScope.questionId !== questionId
           || this.questionScope.layer !== this.layer() || this.questionScope.nodeId !== this.state.nodeId)) return null;
       return this.state.nodeId || null;
+    }
+    clearSelection() { this.questionScope = null; }
+    adjacent(scope, step) {
+      for (let offset = scope.offset; offset >= 0 && offset < scope.total; offset += step * PAGE_SIZE) {
+        const page = scope.pages.get(offset);
+        if (!page) return {offset};
+        const candidates = page.data.candidates || [];
+        const start = offset === scope.offset ? scope.index + step : step === 1 ? 0 : candidates.length - 1;
+        for (let index = start; index >= 0 && index < candidates.length; index += step) {
+          const question = this.o.question(candidates[index].questionId);
+          if (question) return {question, offset, index};
+          if (page.loadFailed) return {offset};
+        }
+      }
+      return null;
+    }
+    navigation(questionId) {
+      if (!this.nodeId(questionId)) return null;
+      const scope = this.questionScope;
+      return {previous: !!this.adjacent(scope, -1), next: !!this.adjacent(scope, 1),
+        pending: scope.pending, message: scope.message};
+    }
+    async move(questionId, step) {
+      if (!this.nodeId(questionId) || this.questionScope.pending) return;
+      const scope = this.questionScope;
+      let adjacent = this.adjacent(scope, step);
+      if (!adjacent) return;
+      if (!adjacent.question) {
+        scope.pending = true;
+        scope.message = 'Finding linked practice…';
+        this.o.navigationChanged?.();
+        try {
+          while (adjacent && !adjacent.question) {
+            const offset = adjacent.offset;
+            const page = await this.fetchPage(scope.layer, scope.nodeId, offset);
+            if (this.questionScope !== scope) return;
+            scope.pages.set(offset, page);
+            adjacent = this.adjacent(scope, step);
+            if (adjacent && !adjacent.question && adjacent.offset === offset) throw new Error();
+          }
+          scope.message = adjacent ? '' : 'No more linked questions in this direction.';
+        } catch (_) {
+          scope.message = 'Could not load more linked questions. Try again.';
+          return;
+        } finally {
+          scope.pending = false;
+          if (this.questionScope === scope) this.o.navigationChanged?.();
+        }
+      }
+      if (!adjacent) return;
+      scope.questionId = adjacent.question.id;
+      scope.offset = adjacent.offset;
+      scope.index = adjacent.index;
+      scope.message = '';
+      return this.o.select(adjacent.question);
     }
     persist() { try { localStorage.setItem(KEY, JSON.stringify(this.state)); } catch (_) {} }
     option(value, label) { const n = document.createElement('option'); n.value = value; n.textContent = label; return n; }
@@ -97,7 +161,8 @@
     describe() {
       const node = this.nodes.find(n => n.id === this.state.nodeId);
       const description = node ? topics ? topics.description(node) : node.description || '' : '';
-      this.n.pathDescription.textContent = node ? this.label(node) + (description ? '\n' + description : '') : '';
+      const title = node ? topics ? topics.name(node) : node.label || node.name || node.id : '';
+      this.n.pathDescription.textContent = description === title ? '' : description;
       this.n.pathFind.disabled = !node || this.finding;
     }
     renderOptions() {
@@ -136,48 +201,61 @@
         this.status(data.status === 'unavailable' ? 'This curriculum is not installed. Use another path or the By source tab.' : layer === 'ailleo' ? 'Choose by mathematical idea, without a grade level.' : 'Placements follow this curriculum. Related practice may include ideas beyond a standard.');
       } catch (error) { if (serial === this.loadSerial) { this.loading = false; this.status(error.message); } }
     }
+    async fetchPage(layer, id, offset) {
+      const key = layer === 'ailleo' ? 'nodeId' : 'sourceNodeId';
+      const data = window.MATH_PRACTICE_HOSTED
+        ? await window.MathPracticeHosted.practice(layer, this.nodes.find(node => node.id === id), offset)
+        : await this.get('/api/knowledge/practice?layer=' + encodeURIComponent(layer) + '&' + key + '=' + encodeURIComponent(id) + (offset ? '&offset=' + offset : ''));
+      const loaded = await this.o.prepareQuestions?.(data.candidates || []);
+      return {data, offset, loadFailed: loaded === false};
+    }
     async find(offset = 0) {
       const id = this.n.pathConcept.value, layer = this.layer();
       if (!id) return;
       const serial = ++this.serial; this.results = null; this.finding = true; this.n.pathResults.replaceChildren(); this.n.pathFind.disabled = true; this.status('Finding linked practice…');
       try {
-        const key = layer === 'ailleo' ? 'nodeId' : 'sourceNodeId';
-        const data = window.MATH_PRACTICE_HOSTED
-          ? await window.MathPracticeHosted.practice(layer, this.nodes.find(node => node.id === id), offset)
-          : await this.get('/api/knowledge/practice?layer=' + encodeURIComponent(layer) + '&' + key + '=' + encodeURIComponent(id) + (offset ? '&offset=' + offset : ''));
+        const page = await this.fetchPage(layer, id, offset);
         if (serial !== this.serial || layer !== this.layer()) return;
+        const {data} = page;
         if (offset && Number.isInteger(data.total) && offset >= data.total) return this.find(0);
-        this.results = {data, offset}; this.renderResults();
+        this.results = page; this.renderResults();
       } catch (error) { if (serial === this.serial) this.status(error.message); }
       finally { if (serial === this.serial) { this.finding = false; this.n.pathFind.disabled = !this.state.nodeId; } }
     }
     renderResults() {
-        const {data, offset} = this.results;
+        const page = this.results, {data, offset, loadFailed} = page;
         this.n.pathResults.replaceChildren();
         const paged = data.total > PAGE_SIZE;
         this.n.pathPageField.hidden = !paged;
         this.pageState = paged ? {total: data.total, offset} : null;
         if (paged) this.renderPages();
-        const candidates = (data.candidates || []).filter(candidate => this.o.question(candidate.questionId));
-        if (!candidates.length) {
-          this.status(paged ? 'No questions on this page are installed. Choose another results page.' : data.status === 'unmapped' ? 'No practice is linked to this standard yet. Choose another concept or use the By source tab.' : 'No linked questions are installed for this selection. Use the By source tab.');
+        const candidates = data.candidates || [];
+        const questions = candidates.flatMap((candidate, index) => {
+          const question = this.o.question(candidate.questionId);
+          return question ? [{candidate, question, index}] : [];
+        });
+        if (!questions.length) {
+          this.status(loadFailed ? 'Could not load all linked questions. Select Find practice to try again.' :
+            paged ? 'No questions on this page are installed. Choose another results page.' : data.status === 'unmapped' ? 'No practice is linked to this standard yet. Choose another concept or use the By source tab.' : 'No linked questions are installed for this selection. Use the By source tab.');
           return;
         }
         this.status(() => {
           const range = paged ? t(offset + 1 === data.total ? 'Question {range}. ' : 'Questions {range}. ', {range: rangeLabel(offset, data.total)}) : '';
-          return range + t(data.status === 'partial'
+          const meaning = t(data.status === 'partial'
             ? 'Related practice; may include ideas beyond this standard. Choose any method the question allows.'
             : 'These questions give you a chance to use this idea. Other methods may work too.');
+          return range + meaning + (loadFailed ? ' ' + t('Could not load all linked questions. Select Find practice to try again.') : '');
         });
         const layer = this.layer(), nodeId = this.nodeId();
-        for (const candidate of candidates) {
-          const question = this.o.question(candidate.questionId), button = document.createElement('button');
+        for (const {candidate, question, index} of questions) {
+          const button = document.createElement('button');
           button.type = 'button'; button.className = 'ghost path-question';
           button.textContent = this.o.title(question) + (candidate.coverage === 'partial' ? ' · ' + t('Related practice') : '');
           button.addEventListener('click', () => {
-            if (this.layer() !== layer || this.nodeId() !== nodeId) return;
-            this.questionScope = {questionId: question.id, layer, nodeId};
-            this.o.select(question);
+            if (this.results !== page || this.layer() !== layer || this.nodeId() !== nodeId) return;
+            this.questionScope = {questionId: question.id, layer, nodeId, offset, index,
+              total: data.total ?? offset + candidates.length, pages: new Map([[offset, page]]), pending: false, message: ''};
+            return this.o.select(question);
           }); this.n.pathResults.appendChild(button);
         }
     }

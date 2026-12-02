@@ -5,7 +5,14 @@
   const t = (source, params) => Language.t(source, params);
   const ui = (node, source, params) => Language.bindText(node, source, params);
   const attribute = (node, name, source, params) => Language.bindAttribute(node, name, source, params);
+  const Answers = window.MathPracticeAnswers;
   Language.register({
+    [Answers.staticPracticeMessage]: '此题仅在本地练习。你可以在这里检查答案并查看解答。',
+    'Self-review': '自我检查',
+    'Self-review. Open the solution to compare your work with the review criteria.': '自我检查。打开解答，对照检查标准回顾你的作答。',
+    'Self-review. Compare your work with the worked solution.': '自我检查。请将你的作答与解题过程对照。',
+    'Self-review.': '自我检查。',
+    'Tutor feedback': '辅导反馈',
     'Show a hint': '显示提示', 'Hide hint': '隐藏提示', 'Hint: ': '提示：',
     'From original speech, before edits': '来自未经编辑的语音转录', 'Reading the original transcript for learning signals...': '正在从原始转录中分析学习信号…',
     'Your original transcript is ready to check. Review its learning signals when ready.': '原始转录已可检查。准备好后可查看学习信号。',
@@ -32,6 +39,7 @@
     'The check took too long. Submit again to retry.': '检查超时，请重新提交以重试。',
     'Could not reach the backend. Start the local launcher and submit again.': '无法连接后台。请启动本地启动器后重新提交。',
     'Thinking: Not checked.': '思路：尚未检查。',
+    'Not quite yet. Try again, or compare your steps with the worked solution.': '还不正确。可以再试一次，也可以对照解答检查自己的步骤。',
     'Connect a math tutor in Model settings for feedback and hints.': '如需思路点评和提示，请在模型设置中连接数学辅导模型。',
     'Not graded: Disputed problem.': '不评分：此题存在争议。', 'No score is assigned. You can still explore this problem.': '此题不计分，你仍可以探索解法。',
     'Correct answer': '答案正确', 'Incorrect answer': '答案不正确', 'Answer needs review': '答案需复查',
@@ -48,10 +56,10 @@
     'The answer and reasoning check returned an incomplete result. Try submitting again.': '答案与推理检查返回的结果不完整，请重新提交。',
     'The tutor returned a different submission. Retry the review.': '辅导返回的内容对应其他提交，请重试点评。', 'The tutor returned an incomplete or overlong review. Retry the review.': '辅导返回的点评不完整或过长，请重试。',
     'Write your final answer as a decimal numeral rather than a fraction or expression.': '请将最终答案写成小数，而不是分数或表达式。',
+    'Use 24-hour time.': '请使用 24 小时制。',
     'Write the numerical coefficient first and omit multiplication signs between the coefficient and letters.': '请将数字系数写在前面，并省略系数与字母之间的乘号。',
     'Write the values in the order requested in the problem.': '请按题目要求的顺序写出各个数值。'
   });
-  const Answers = window.MathPracticeAnswers;
   class PracticeFeedback {
     constructor(options) {
       this.o = options; this.serial = 0; this.signalSerial = 0;
@@ -90,6 +98,7 @@
       } catch (_) { return this.id(); }
     }
     bank() { return this.o.bank ? this.o.bank() : this.o.question() && this.o.question().bank || ''; }
+    staticPractice() { return Answers.isStaticPractice(this.o.question(), this.bank()); }
     layer() { return this.o.layer ? this.o.layer() : 'ailleo'; }
     curriculumNodeId() { return this.o.curriculumNodeId ? this.o.curriculumNodeId() : null; }
     state() { return this.context; }
@@ -163,6 +172,7 @@
         && (!value || value.curriculumNodeId === undefined || value.curriculumNodeId === submitted.curriculumNodeId);
     }
     finishGraph(value, serial, submitted) {
+      if (Answers.isStaticPractice(submitted.question, submitted.bank) || Answers.isSelfReview(submitted.question)) return;
       if (!value || !value.graphEvidence || !this.current(serial, submitted, value) || value.revisionId !== submitted.turn.revisionId) return;
       const evidence = value.graphEvidence;
       if (evidence.revisionId !== submitted.turn.revisionId || evidence.bank !== submitted.bank || evidence.questionId !== submitted.question.id) return;
@@ -172,6 +182,8 @@
       if (this.o.graphEvidence) this.o.graphEvidence(value.graphEvidence);
     }
     async post(url, body, controller) {
+      if (this.staticPractice() || Answers.isStaticPractice(this.submitted?.question)
+        || Answers.isStaticPractice({id: body.questionId}, body.bank)) throw new Error(Answers.staticPracticeMessage);
       if (window.MATH_PRACTICE_HOSTED) {
         if (window.MathPracticeOnline && ['/api/assessment', '/api/tutor'].includes(url)) return window.MathPracticeOnline.post(url, body, controller, this.submitted && this.submitted.question);
         if (window.MathPracticeServices && url === '/api/learning-signals') return window.MathPracticeServices.learningSignals({question: this.o.question(), bank: this.bank(), transcript: body.transcript}, {signal: controller.signal});
@@ -190,12 +202,14 @@
       } finally { clearTimeout(timer); }
     }
     services() {
+      if (this.staticPractice()) return {decision: false, inference: false, localEvidence: false};
       if (window.MATH_PRACTICE_HOSTED) return {decision: false, inference: !!window.MathPracticeOnline && window.MathPracticeOnline.status().configured, localEvidence: false};
       const available = Object.assign({decision: false, inference: false}, this.o.services ? this.o.services() : {}, this.serviceOverrides);
       if (window.MathPracticeAgreement && !window.MathPracticeAgreement.experimentalEnabled?.()) available.decision = false;
       return available;
     }
     signalsConfigured() {
+      if (this.staticPractice()) return false;
       if (!window.MATH_PRACTICE_HOSTED) return this.services().decision;
       const service = window.MathPracticeServices && window.MathPracticeServices.status('decision');
       return !!service && service.configured && service.enabled;
@@ -229,13 +243,14 @@
     }
     restore(evidence) {
       if (!evidence || typeof evidence.transcript !== 'string' || !evidence.transcript.trim()) return;
+      if (this.staticPractice()) return;
       this.evidence = evidence;
       if (this.validSignals(evidence.signals)) this.renderSignals();
       else if (this.signalsConfigured()) this.signalError('Your original transcript is ready to check. Review its learning signals when ready.');
       else this.skipSignals();
     }
     recorded(transcript) {
-      if (!transcript || !this.o.question()) return;
+      if (!transcript || !this.o.question() || this.staticPractice()) return;
       this.clearSpeech();
       this.evidence = {transcript, signals: null};
       this.o.saveDraft();
@@ -252,7 +267,7 @@
     }
     async checkSignals() {
       const q = this.o.question(), evidence = this.evidence;
-      if (!q || !evidence) return;
+      if (!q || !evidence || this.staticPractice()) return;
       await this.waitServices();
       if (this.evidence !== evidence || !this.o.question() || this.o.question().id !== q.id) return;
       if (!this.signalsConfigured()) { this.skipSignals(); return; }
@@ -349,7 +364,7 @@
       const n = this.n; n.workFeedback.hidden = false;
       const exactCategory = this.o.classifyAnswer(question, answer);
       this.showAnswer(answer, this.o.checkAnswer(question, answer), exactCategory);
-      n.reasoningFeedback.className = 'reasoning-feedback';
+      n.reasoningFeedback.hidden = false; n.reasoningFeedback.className = 'reasoning-feedback';
       ui(n.reasoningFeedback, thoughts ? 'Thinking: Checking your reasoning...' : 'Thinking: Not provided yet.');
       n.coach.hidden = true; n.hintToggle.hidden = true; n.hintBody.hidden = true; ui(n.hintBody, ''); n.tutorRetry.hidden = true; n.tutorStatus.hidden = true;
       if (exactCategory === 'partial') {
@@ -357,6 +372,12 @@
       }
       n.hintToggle.setAttribute('aria-expanded', 'false'); ui(n.hintToggle, 'Show a hint');
       this.revisionChanged();
+      if (this.staticPractice()) {
+        this.mathState = 'ready';
+        this.showUnchecked(Answers.staticPracticeMessage);
+        this.o.setRunning(false); this.o.updated();
+        return;
+      }
       const serial = this.serial, submitted = this.submitted, controller = new AbortController(); this.mathRequest = controller;
       try {
         if (location.protocol !== 'file:') await this.waitServices();
@@ -405,10 +426,13 @@
     showUnchecked(message = '') {
       const n = this.n;
       const status = this.submitted.thoughts ? 'Thinking: Not checked.' : 'Thinking: Not provided yet.';
-      if (!message && this.submitted.thoughts && location.protocol !== 'file:' && !this.services().inference) {
-        message = 'Connect a math tutor in Model settings for feedback and hints.';
+      const selfReview = Answers.isSelfReview(this.submitted.question);
+      if (!message && !selfReview && this.submitted.thoughts && location.protocol !== 'file:' && !this.services().inference) {
+        const tutor = window.MathPracticeOnline?.status();
+        message = tutor?.needsKey ? tutor.message : 'Connect a math tutor in Model settings for feedback and hints.';
       }
-      ui(n.reasoningFeedback, () => t(status) + (message ? ' ' + t(message) : ''));
+      n.reasoningFeedback.hidden = selfReview && !message;
+      ui(n.reasoningFeedback, () => selfReview || this.staticPractice() ? t(message) : t(status) + (message ? ' ' + t(message) : ''));
       n.reasoningFeedback.className = 'reasoning-feedback verdict-cannot_judge';
       n.hintToggle.hidden = true; n.hintBody.hidden = true; n.tutorRetry.hidden = true; n.tutorStatus.hidden = true;
       ui(this.o.announce, () => n.answerFeedback.textContent + ' ' + n.reasoningFeedback.textContent);
@@ -439,6 +463,7 @@
       this.showSubmissionMark();
       n.workFeedback.hidden = false;
       ui(n.answerFeedback, 'Not graded: Disputed problem.'); n.answerFeedback.className = 'answer-feedback';
+      n.reasoningFeedback.hidden = false;
       ui(n.reasoningFeedback, 'No score is assigned. You can still explore this problem.'); n.reasoningFeedback.className = 'reasoning-feedback';
       n.coach.hidden = false; this.showFeedbackText(n.coach, note || 'None of the printed choices answers this problem as written.');
       n.hintToggle.hidden = true; n.hintBody.hidden = true; ui(n.hintBody, ''); n.tutorRetry.hidden = true; n.tutorStatus.hidden = true;
@@ -452,11 +477,25 @@
       attribute(mark, 'aria-label', labels[result] || '');
     }
     showAnswer(answer, correct, category, hasCoach) {
+      const question = this.submitted.question;
+      const worked = Array.isArray(question.solutionMethods)
+        ? question.solutionMethods.some(method => method.explanation?.trim())
+        : question.solution?.trim();
+      if (Answers.isSelfReview(question)) {
+        this.showSubmissionMark();
+        this.n.answerFeedback.className = 'answer-feedback';
+        let message = 'Self-review.';
+        if (Answers.reviewRubric(question)) message = 'Self-review. Open the solution to compare your work with the review criteria.';
+        else if (worked) message = 'Self-review. Compare your work with the worked solution.';
+        ui(this.n.answerFeedback, message);
+        return;
+      }
       category = category || (correct === null ? 'cannot_judge' : correct ? 'correct' : 'wrong');
       this.showSubmissionMark(category);
-      const kind = this.submitted.question.responseType || 'choice';
+      const kind = question.responseType || 'choice';
       const label = () => kind === 'multiSelect' ? t('Answers {answer}: ', {answer: Answers.format(answer)}) : kind !== 'choice' ? t('Answer: ') : t('Answer {answer}: ', {answer});
       const labels = {correct: 'Correct.', wrong: hasCoach ? 'Not quite yet.' : 'Not quite yet. Check your final answer against your working.', partial: hasCoach ? 'Partially correct.' : 'Partially correct. Complete your answer or use the requested form.', cannot_judge: hasCoach ? 'Not checked automatically.' : 'Not checked automatically. Compare with the reference solution.'};
+      if (!hasCoach && worked) labels.wrong = 'Not quite yet. Try again, or compare your steps with the worked solution.';
       ui(this.n.answerFeedback, () => label() + t(labels[category]));
       this.n.answerFeedback.className = 'answer-feedback' + (category === 'correct' ? ' correct' : ' verdict-' + category);
     }
@@ -476,7 +515,7 @@
     }
     showCoach(coach, assistance, translateText = false) {
       this.n.coach.hidden = !coach;
-      this.showFeedbackText(this.n.coach, coach, assistance, translateText);
+      this.showFeedbackText(this.n.coach, coach, assistance && !Answers.isSelfReview(this.submitted?.question), translateText);
       if (coach) {
         this.o.typeset(this.n.coach);
         if (this.context && this.context.last) {
@@ -489,12 +528,15 @@
     showVerdict(category, coach, answerCategory, formFeedback, checking = false) {
       const n = this.n, labels = {correct: 'Correct.', wrong: 'A step needs another look.', partial: 'Partly explained.', cannot_judge: 'Not checked.'};
       const missing = !this.submitted.thoughts && ['partial', 'cannot_judge'].includes(category);
+      const selfReview = Answers.isSelfReview(this.submitted.question);
+      n.reasoningFeedback.hidden = selfReview && !checking && !coach;
       ui(n.reasoningFeedback, () => {
         if (checking) return t('Thinking: Checking your reasoning...');
+        if (selfReview) return coach ? t('Tutor feedback') : '';
         if (missing) return t('Thinking: Not provided yet.');
         return t('Thinking: ') + t(labels[category]);
       });
-      n.reasoningFeedback.className = checking ? 'reasoning-feedback' : 'reasoning-feedback verdict-' + category;
+      n.reasoningFeedback.className = checking || selfReview ? 'reasoning-feedback' : 'reasoning-feedback verdict-' + category;
       const text = coach || (answerCategory === 'partial' ? formFeedback || 'Complete or clarify your answer above, then submit again.' : '');
       this.showCoach(text, category !== 'correct' || answerCategory !== 'correct', !coach);
       ui(this.o.announce, () => n.answerFeedback.textContent + ' ' + n.reasoningFeedback.textContent + (text ? ' ' + text : ''));
@@ -510,7 +552,7 @@
       return characters + 2 * words <= 100;
     }
     async requestTutor(category, answerCategory, serial) {
-      if (this.tutorRequest || !this.services().inference || location.protocol === 'file:' || window.MathPracticeAnswers.gradingNotice(this.submitted.question) !== null) return;
+      if (!this.submitted || this.tutorRequest || this.staticPractice() || !this.services().inference || location.protocol === 'file:' || Answers.gradingNotice(this.submitted.question) !== null) return;
       const submitted = this.submitted, controller = new AbortController(), n = this.n;
       this.tutorRequest = controller; n.tutorRetry.hidden = true; n.tutorStatus.hidden = false;
       const reviewing = [category, answerCategory].some(value => value === 'partial' || value === 'cannot_judge');

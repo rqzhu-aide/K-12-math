@@ -104,85 +104,72 @@
     return true;
   }
   function bindExperimentalSettings() {
-    const action = document.getElementById('experimentalConsent');
-    const decline = document.getElementById('experimentalDecline');
-    const assent = document.getElementById('experimentalConsentAssent');
+    const review = document.getElementById('experimentalConsent');
+    const turnOff = document.getElementById('experimentalTurnOff');
     const state = document.getElementById('experimentalConsentState');
-    const header = document.getElementById('experimentalConsentHeader');
-    const controls = document.getElementById('experimentalConsentControls');
-    const withdrawal = document.getElementById('experimentalConsentWithdrawal');
     const notice = document.getElementById('experimentalConsentNotice');
+    const readHelp = document.getElementById('serviceReadHelp');
+    const withdrawal = document.getElementById('experimentalConsentWithdrawal');
     const result = document.getElementById('experimentalConsentResult');
+    const connections = document.getElementById('serviceConnections');
+    const previewNotice = document.getElementById('servicePreviewNotice');
+    const preview = Boolean(window.MATH_PRACTICE_HOSTED?.servicePreview);
     const language = window.MathPracticeLanguage;
     const embedded = window.parent !== window;
-    const enableDescription = action.getAttribute('aria-describedby');
-    let enabled = false;
+
     language.register({
-      'Ailleo Math Practice Service': 'Ailleo 数学练习服务',
-      'One setting controls all three features, independently of your tutor. Recommendations use your practice history whether you type or speak.': '一个设置同时控制这三项功能，与你的数学辅导模型相互独立。无论用文字还是语音作答，练习推荐都会使用你的练习记录。',
-      'Speech-to-text': '语音转文字',
-      'Sentiment feedback': '情绪反馈',
-      'When you stop recording, Ailleo receives the audio and returns text you can edit before submitting.': '你停止录音时，Ailleo 会接收音频并返回文字，供你在提交前编辑。',
-      'When you stop recording, the model you configure receives the audio and returns text you can edit before submitting.': '你停止录音时，你配置的模型会接收音频并返回文字，供你在提交前编辑。',
-      'When available, Ailleo automatically reads the question and original transcript before you edit or submit it. It comments on clarity and confidence or frustration expressed in words.': '服务可用时，Ailleo 会在你编辑或提交前自动读取题目和原始转录文字，就表达是否清楚，以及你在文字中表达出的信心或挫败感提供反馈。',
-      'When configured, the model automatically reads the question and original transcript before you edit or submit it. It comments on clarity and confidence or frustration expressed in words.': '配置后，模型会在你编辑或提交前自动读取题目和原始转录文字，就表达是否清楚，以及你在文字中表达出的信心或挫败感提供反馈。',
-      'Practice recommendations': '练习推荐',
-      'For suggestions, your browser sends Ailleo’s server the question bank, current question ID, topic or target question, and a limited history of scored question IDs, outcomes (which can include changed-answer retries) and time between visits.': '当你请求推荐时，浏览器会向 Ailleo 服务器发送当前题库、当前题号、练习主题或目标题目，以及少量历史记录，包括已评分的题号、作答结果（可能包括修改答案后再次提交的结果）和练习间隔。',
-      'For suggestions, your browser sends the local launcher the question bank, current question ID, topic or target question, and a limited history of scored question IDs, outcomes (which can include changed-answer retries) and time between visits.': '当你请求推荐时，浏览器会向本地启动器发送当前题库、当前题号、练习主题或目标题目，以及少量历史记录，包括已评分的题号、作答结果（可能包括修改答案后再次提交的结果）和练习间隔。',
-      'Ailleo temporarily processes recommendation requests, audio, original transcripts and sentiment feedback. Your browser keeps a limited recommendation history. Practice data collection for model training is off. Please do not include any confidential information.': 'Ailleo 会临时处理推荐请求、录音、原始转录文字和情绪反馈。浏览器只保存少量推荐所需的历史记录。目前未开启用于模型训练的练习数据收集。请勿提供任何保密信息。',
-      'Speech and sentiment use the services you configure, which may be remote. Their privacy policies and charges apply. Please do not include any confidential information.': '语音转文字和情绪反馈通过你配置的服务处理，这些服务可能位于远程服务器。隐私和收费以各服务的规则为准。请勿提供任何保密信息。',
-      'If you configure the sentiment model for math assessment, it can also review the answers and explanations you submit.': '如果将情绪分析模型配置为数学评估模型，它还可以检查你提交的答案和解释。',
-      'Read the full agreement': '阅读完整协议',
-      'I agree to this processing for myself or as the parent or legal guardian supervising my child’s use.': '我同意按上述方式处理我本人的数据，或我作为家长或法定监护人监督使用的孩子的数据。',
-      'Agree and enable': '同意并开启',
-      'Continue without these features': '不开启这些功能，继续练习',
-      'Turn off these features': '关闭这些功能',
-      'Features off': '功能已关闭',
-      'Features on': '功能已开启',
-      'Turning these features off clears this browser’s recommendation history.': '关闭这些功能会清除本浏览器保存的推荐历史记录。',
-      'Recommendations now use Ailleo’s server. Review the change below before enabling these features again.': '题目推荐现在由 Ailleo 服务器处理。重新开启这些功能前，请先查看下方的变更说明。',
-      'Speech and sentiment connections': '语音转文字和情绪反馈连接',
+      'What the service offers': '服务功能',
+      'You can turn a spoken explanation into editable text, get feedback on confidence or frustration in your words, and get suggestions for your next question.': '你可以口述解题思路并编辑转写文字，了解自己的表述中流露出的信心或挫败感，还可以获得下一道练习题的推荐。',
+      'How your data is used': '如何使用你的数据',
+      'Ailleo processes your recording and original transcript when you use voice. Your practice activity and results guide recommendations. Collection for training our recommendation model is off.': '使用语音时，Ailleo 会处理录音和原始转写文字。你做过的题和作答结果会用于推荐练习。目前，我们没有收集这些数据来训练推荐模型。',
+      'Your speech and feedback providers process recordings and transcripts under their own policies. The local launcher uses your practice activity and results for recommendations. Ailleo’s training data collection is off.': '你选择的语音转写和反馈服务会按各自的政策处理录音和转写文字。本地程序根据你做过的题和作答结果推荐练习。Ailleo 目前没有收集练习数据来训练推荐模型。',
+      'To turn on the service, read the agreement and accept it at the end.': '如需开启服务，请阅读服务协议，并在文末确认同意。',
+      'Read service agreement': '阅读服务协议',
+      'Turn off service': '关闭服务',
+      'Service off': '服务未开启', 'Service on': '服务已开启',
+      'Local preview': '本地预览', 'Preview permission saved': '已保存预览授权',
+      'This preview can check the live models. To use them for practice, open the live website.': '此预览可检查在线模型的状态。要在练习中使用模型，请打开正式网站。',
+      'Open live settings': '打开正式网站的设置',
+      'Clear preview permission': '清除预览授权',
+      'Turning off the service clears this browser’s recommendation history.': '关闭服务后，此浏览器中用于推荐的练习记录将被清除。',
+      'Recommendations now use Ailleo’s server. Please review the updated agreement.': '练习推荐现由 Ailleo 服务器处理，请阅读更新后的协议。',
+      'Speech and sentiment connections': '语音转写和情绪反馈连接',
       'Your choice could not be saved. Allow site storage in your browser settings, then try again.': '无法保存你的选择。请在浏览器设置中允许此网站存储数据，然后重试。'
     });
+    const reader = new URL(agreement.href);
+    reader.searchParams.set('review', 'service');
+    reader.searchParams.set('return', safeReturn(current.pathname + current.search + '#service'));
+    review.href = reader.href;
+
     function render() {
-      enabled = experimentalEnabled();
-      const renewal = !enabled && window.MATH_PRACTICE_HOSTED && priorGrant(noticeVersion());
-      language.bindText(action, enabled ? 'Turn off these features' : 'Agree and enable');
-      language.bindText(state, enabled ? 'Features on' : 'Features off');
+      const enabled = experimentalEnabled();
+      language.bindText(state, preview ? (enabled ? 'Preview permission saved' : 'Local preview') : (enabled ? 'Service on' : 'Service off'));
+      if (previewNotice) previewNotice.hidden = !preview;
+      if (preview) language.bindText(turnOff, 'Clear preview permission');
       state.dataset.state = enabled ? 'on' : 'off';
-      if (notice) language.bindText(notice, renewal ? 'Recommendations now use Ailleo’s server. Review the change below before enabling these features again.' : '');
-      action.setAttribute('aria-describedby', enabled ? 'experimentalConsentState experimentalConsentWithdrawal' : enableDescription);
-      action.classList.toggle('primary', !enabled);
-      action.classList.toggle('secondary', enabled);
-      decline.hidden = enabled;
-      assent.hidden = enabled;
-      withdrawal.hidden = !enabled;
-      const anchor = enabled ? header : assent;
-      if (anchor.nextElementSibling !== controls) {
-        const restoreFocus = document.activeElement === action;
-        anchor.after(controls);
-        if (restoreFocus) action.focus();
-      }
+      const renewal = !enabled && window.MATH_PRACTICE_HOSTED && priorGrant(noticeVersion());
+      language.bindText(notice, renewal ? 'Recommendations now use Ailleo’s server. Please review the updated agreement.' : '');
+      review.classList.toggle('primary', !enabled);
+      readHelp.hidden = enabled || preview;
+      turnOff.hidden = !enabled;
+      withdrawal.hidden = !enabled || preview;
+      connections.hidden = !enabled && !window.MATH_PRACTICE_HOSTED;
     }
-    function saveChoice(nextEnabled) {
-      const saved = setExperimentalEnabled(nextEnabled);
-      language.bindText(result, saved ? '' : 'Your choice could not be saved. Allow site storage in your browser settings, then try again.');
-      result.dataset.state = saved ? '' : 'error';
-      render();
-      return saved;
-    }
-    function returnToPractice() {
-      if (embedded) {
-        const targetOrigin = current.protocol === 'file:' ? '*' : current.origin;
-        window.parent.postMessage('math-practice:close-settings', targetOrigin);
+    turnOff.addEventListener('click', () => {
+      if (!experimentalEnabled()) return;
+      if (setExperimentalEnabled(false)) {
+        language.bindText(result, '');
+        result.dataset.state = '';
+        review.focus();
       } else {
-        window.location.assign(new URL('index.html', base).href);
+        language.bindText(result, 'Your choice could not be saved. Allow site storage in your browser settings, then try again.');
+        result.dataset.state = 'error';
       }
-    }
-    action.addEventListener('click', () => saveChoice(!enabled));
-    decline.addEventListener('click', () => {
-      if (saveChoice(false)) returnToPractice();
     });
+    function returnToPractice() {
+      const targetOrigin = current.protocol === 'file:' ? '*' : current.origin;
+      window.parent.postMessage('math-practice:close-settings', targetOrigin);
+    }
     if (embedded) {
       document.querySelector('.back-link').addEventListener('click', event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -198,9 +185,13 @@
     }
     window.addEventListener(experimentalEvent, render);
     window.addEventListener('pageshow', render);
-    action.disabled = false;
-    decline.disabled = false;
     render();
+    if (document.referrer && current.hash === '#service') {
+      const from = new URL(document.referrer);
+      if (from.origin === agreement.origin && from.pathname === agreement.pathname && from.searchParams.get('review') === 'service') {
+        review.focus();
+      }
+    }
   }
   function safeReturn(value) {
     if (typeof value !== 'string' || !value || /^[a-z][a-z\d+.-]*:/i.test(value)

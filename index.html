@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="Math Practice">Math Practice</title>
-<script src="agreement.js?v=2.3.3"></script>
-<script src="theme.js?v=2.3.3"></script>
-<script src="language.js?v=2.3.3"></script>
-<script src="index-language.js?v=2.3.3-bank-2.1.0"></script>
+<script src="agreement.js?v=2.3.4"></script>
+<script src="theme.js?v=2.3.4"></script>
+<script src="language.js?v=2.3.4"></script>
+<script src="index-language.js?v=2.3.4-bank-2.1.0"></script>
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
 <style>
 
@@ -62,11 +62,6 @@
     font-size: 1.375rem;
     font-weight: 650;
     letter-spacing: -0.015em;
-  }
-  .sub {
-    margin: 3px 0 0;
-    color: var(--ink-2);
-    font-size: 0.875rem;
   }
   .chip {
     display: inline-flex;
@@ -900,7 +895,7 @@
   }
 
 </style>
-<link rel="stylesheet" href="theme.css?v=2.3.3">
+<link rel="stylesheet" href="theme.css?v=2.3.4">
 <style id="studyStyles">
 /* Student study surface. The source mathematics keeps its existing renderer. */
 [hidden] { display: none !important; }
@@ -911,7 +906,6 @@ header { padding-bottom: 20px; margin-bottom: 24px; border-bottom: 1px solid var
 .brand-mark { width: 42px; height: 42px; color: var(--accent); flex: none; }
 .brand-mark circle { fill: var(--illini-orange); stroke: none; }
 h1 { font: 400 1.65rem/1.2 var(--book-serif); letter-spacing: -.025em; }
-.sub { margin-top: 6px; font-size: .8125rem; }
 .header-actions { gap: 14px; flex-wrap: nowrap; }
 .theme-toggle { padding: 0; background: transparent; border: 0; }
 .theme-choice { width: 40px; min-height: 44px; }
@@ -939,8 +933,8 @@ summary { cursor: pointer; }
 .problem-picker > summary { display: flex; justify-content: space-between; align-items: center; gap: 15px; min-height: 58px; list-style: none; font-size: .875rem; font-weight: 600; }
 .problem-picker > summary::-webkit-details-marker, .connections-menu > summary::-webkit-details-marker { display: none; }
 .picker-action { color: var(--accent-deep); font-size: .8125rem; font-weight: 500; white-space: nowrap; }
-.picker-action::after { content: " +"; }
-.problem-picker[open] .picker-action::after { content: " −"; }
+.picker-action::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 3px 3px 8px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.problem-picker[open] .picker-action::after { transform: rotate(225deg); margin-bottom: 0; }
 .picker-fields { padding: 10px 0 22px; }
 .picker-tabs { display: flex; gap: 8px; margin-bottom: 22px; }
 .picker-tab { flex: 1; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: 600 .9375rem/1.4 var(--font); cursor: pointer; }
@@ -986,11 +980,9 @@ button.path-question { height: auto; min-height: 44px; padding: 10px 14px; line-
   #supplementalSelectors > :last-child { grid-column: 1 / -1; }
 }
 #poolHint { margin: 0; padding: 18px 30px 0; }
-.welcome { padding: 32px 34px 40px; display: grid; grid-template-columns: minmax(0,1fr) 136px; gap: 28px; align-items: center; }
-.welcome h2 { margin: 0 0 15px; font: 400 2.125rem/1.2 var(--book-serif); max-width: 15ch; text-wrap: balance; }
-.welcome p { margin: 0 0 24px; color: var(--ink-2); max-width: 36ch; font-size: .9375rem; }
-.puzzle-geometry { width: 100%; height: auto; color: var(--accent); }
-.welcome .primary { font-size: .875rem; }
+.source-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-top: 16px; }
+.source-footer .pool-hint { margin: 0; }
+.source-footer:has(> [hidden] + [hidden]) { display: none; }
 #poolDisplay { padding: 28px 34px 18px; }
 .q-head { margin-bottom: 18px; gap: 12px; }
 .q-id { font: 600 .875rem/1.5 var(--font); color: var(--ink-2); }
@@ -1158,7 +1150,6 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
   .brand { gap: 8px; }
   h1 { font-size: 1.375rem; }
   .brand-mark { width: 30px; height: 30px; }
-  .sub { display: none; }
   .connections-menu .connection-status { right: 0; left: auto; width: 228px; }
   .theme-choice { width: 36px; }
   .problem-picker { padding: 0 20px; }
@@ -1166,9 +1157,6 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
   .pool-selects { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .pool-reset { grid-column: 2; }
   #poolHint { padding-left: 20px; padding-right: 20px; }
-  .welcome { padding: 26px 22px 32px; grid-template-columns: 1fr; gap: 20px; }
-  .welcome h2 { font-size: 1.875rem; max-width: 16ch; }
-  .puzzle-geometry { width: 90px; grid-row: 1; }
   #poolDisplay { padding: 18px 22px; }
   .q-head { margin-bottom: 16px; }
   .q-head-right { flex: 1 1 auto; justify-content: space-between; }
@@ -1207,8 +1195,7 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
   <header>
     <div class="brand">
       <svg class="brand-mark" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M6 8h32v28H6zM6 8l32 28M6 36 22 8l16 28M6 22h32"/><circle cx="22" cy="22" r="4" fill="var(--ground)"/></svg>
-      <div><h1 data-i18n="Math Practice">Math Practice</h1>
-      <p class="sub" data-i18n="A place for curious minds.">A place for curious minds.</p></div>
+      <h1 data-i18n="Math Practice">Math Practice</h1>
     </div>
     <div class="header-actions">
       <div class="theme-toggle" role="group" aria-label="Appearance" data-i18n-aria-label="Appearance">
@@ -1220,12 +1207,11 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
         <button class="language-choice" type="button" data-language-choice="zh-CN" aria-label="Chinese" data-i18n-aria-label="Chinese" aria-pressed="false">CN</button>
       </div>
       <div class="settings-shortcuts">
-      <a class="connection-settings" href="settings.html?v=2.3.3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.6 3.2-.4 2.4-1.6.72-2-.88L3.2 9.6l2 1.52v1.76l-2 1.52 2.4 4.16 2-.88 1.6.72.4 2.4h4.8l.4-2.4 1.6-.72 2 .88 2.4-4.16-2-1.52v-1.76l2-1.52-2.4-4.16-2 .88-1.6-.72-.4-2.4Z"></path><circle cx="12" cy="12" r="3"></circle></svg><span data-i18n="Settings">Settings</span></a>
+      <a class="connection-settings" href="settings.html?v=2.3.4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.6 3.2-.4 2.4-1.6.72-2-.88L3.2 9.6l2 1.52v1.76l-2 1.52 2.4 4.16 2-.88 1.6.72.4 2.4h4.8l.4-2.4 1.6-.72 2 .88 2.4-4.16-2-1.52v-1.76l2-1.52-2.4-4.16-2 .88-1.6-.72-.4-2.4Z"></path><circle cx="12" cy="12" r="3"></circle></svg><span data-i18n="Settings">Settings</span></a>
       <details class="connections-menu"><summary aria-label="Model connections" data-i18n-aria-label="Model connections" title="Model connections" data-i18n-title="Model connections"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary>
       <div class="connection-status" role="group" aria-label="Backend readiness. Select a badge to check again." data-i18n-aria-label="Backend readiness. Select a badge to check again.">
         <button class="chip" data-model-role="inference" id="inferenceStatus" type="button" data-state="checking" title="Check Math Tutor LLM connection" data-i18n-title="Check Math Tutor LLM connection"><span class="dot" aria-hidden="true"></span><span><span class="chip-label" data-i18n="Math Tutor LLM">Math Tutor LLM</span><span class="chip-state" id="inferenceStatusText" role="status" data-i18n="Checking...">Checking...</span></span></button>
-        <button class="chip" data-model-role="speech" id="speechServiceStatus" type="button" data-state="checking" title="Check Speech-to-Text LLM connection" data-i18n-title="Check Speech-to-Text LLM connection"><span class="dot" aria-hidden="true"></span><span><span class="chip-label" data-i18n="Speech-to-Text LLM">Speech-to-Text LLM</span><span class="chip-state" id="speechServiceStatusText" role="status" data-i18n="Checking...">Checking...</span></span></button>
-        <button class="chip" data-model-role="decision" id="decisionStatus" type="button" data-state="checking" title="Check Sentiment Check LLM connection" data-i18n-title="Check Sentiment Check LLM connection"><span class="dot" aria-hidden="true"></span><span><span class="chip-label" data-i18n="Sentiment Check LLM">Sentiment Check LLM</span><span class="chip-state" id="decisionStatusText" role="status" data-i18n="Checking...">Checking...</span></span></button>
+        <button class="chip" data-model-role="service" id="ailleoStatus" type="button" data-state="idle" title="Check Ailleo service connection" data-i18n-title="Check Ailleo service connection"><span class="dot" aria-hidden="true"></span><span><span class="chip-label" data-i18n="Ailleo Math Practice Service">Ailleo Math Practice Service</span><span class="chip-state" id="ailleoStatusText" role="status" data-i18n="Not checked">Not checked</span></span></button>
       </div>
       </details>
       </div>
@@ -1236,7 +1222,7 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
   <p class="save-warning" id="saveWarning" role="status" hidden></p>
   <section class="card" id="poolCard">
     <details class="problem-picker" id="problemPicker">
-    <summary><span id="pickerTitle" data-i18n="Find a problem">Find a problem</span><span class="picker-action" data-i18n="Browse">Browse</span></summary>
+    <summary><span id="pickerTitle" data-i18n="Find a problem">Find a problem</span><span class="picker-action"><span id="pickerActionLabel" data-i18n="Browse" hidden>Browse</span></span></summary>
     <div class="picker-fields">
     <div class="picker-tabs" role="tablist" aria-label="Find questions" data-i18n-aria-label="Find questions">
       <button class="picker-tab" id="sourceTab" type="button" role="tab" aria-selected="true" aria-controls="sourcePanel" data-i18n="By source">By source</button>
@@ -1262,7 +1248,7 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
       <div class="field-inline"><label for="selLevel" data-i18n="Level">Level</label><select id="selLevel"></select></div>
       <div class="field-inline"><label for="selYear" id="yearLabel" data-i18n="Year">Year</label><select id="selYear"></select></div>
       <div class="field-inline" id="topicField"><label for="selBatch" id="batchLabel" data-i18n="Batch">Batch</label><select id="selBatch"></select></div>
-      <div class="field-inline"><label for="selNum" data-i18n="Problem">Problem</label><select id="selNum"></select></div>
+      <div class="field-inline" id="sourceProblemField"><label for="selNum" data-i18n="Problem">Problem</label><select id="selNum"></select></div>
       <button type="button" class="ghost pool-reset" id="poolReset" data-i18n="Reset">Reset</button>
     </div>
     <div id="supplementalSelectors" hidden>
@@ -1271,11 +1257,14 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
       <div class="field-inline"><label for="selSupplementalProblem" data-i18n="Problem">Problem</label><select id="selSupplementalProblem"></select></div>
     </div>
     <p class="pool-hint" id="bankStatus" role="status"></p>
-    <p class="pool-hint" id="poolCountLine" hidden><span id="poolCount"></span><a class="source-credit-link" id="bankNotice" target="_blank" rel="noopener" data-i18n="Source notes" hidden>Source notes</a></p>
+    <div class="source-footer">
+      <div id="practiceWelcome"><button type="button" class="primary" id="beginPractice" data-i18n="Try a problem">Try a problem</button></div>
+      <p class="pool-hint" id="poolCountLine" hidden><span id="poolCount"></span> <a class="source-credit-link" id="bankNotice" target="_blank" rel="noopener" data-i18n="Source notes" hidden>Source notes</a></p>
+    </div>
     </div>
     </div>
     </details>
-    <p class="pool-hint" id="poolHint" data-i18n="Choose a year and problem to begin.">Choose a year and problem to begin.</p>
+    <p class="pool-hint" id="poolHint" role="status" hidden></p>
     <div id="poolDisplay" role="region" aria-labelledby="pickerTitle" tabindex="-1" hidden>
       <div class="q-head">
         <span class="q-area" id="questionArea" hidden></span>
@@ -1291,10 +1280,6 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
       <div class="answer-caption" id="writtenAnswerCaption"><label id="writtenAnswerLabel" for="freeAnswer" data-i18n="Your answer">Your answer</label></div>
       <input class="free-answer" id="freeAnswer" aria-label="Your answer" data-i18n-aria-label="Your answer" maxlength="2000" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Enter your answer" data-i18n-placeholder="Enter your answer" hidden>
       <textarea class="free-answer" id="openAnswer" aria-label="Your answer" data-i18n-aria-label="Your answer" maxlength="2000" rows="4" autocomplete="off" placeholder="Describe your answer." data-i18n-placeholder="Describe your answer." hidden></textarea>
-    </div>
-    <div class="welcome" id="practiceWelcome">
-      <div><h2 data-i18n="What will you discover?">What will you discover?</h2><p data-i18n="Try an idea. Follow a pattern. Give yourself room to work things out.">Try an idea. Follow a pattern. Give yourself room to work things out.</p><button type="button" class="primary" id="beginPractice" data-i18n="Try a problem">Try a problem</button></div>
-      <svg class="puzzle-geometry" viewBox="0 0 160 180" fill="none" aria-hidden="true"><path d="M15 22h130v130H15z" fill="var(--accent-soft)" stroke="currentColor" stroke-width="1.3"/><path d="m15 22 130 130M15 152 145 22M80 22v130M15 87h130" stroke="currentColor" stroke-width="1.3"/><path d="m80 22 65 65H80Z" fill="var(--illini-orange)" opacity=".25"/><circle cx="80" cy="87" r="34" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/><path d="M56 111 80 53l24 58Z" stroke="currentColor" stroke-width="1.3"/><circle cx="80" cy="87" r="3" fill="currentColor"/></svg>
     </div>
   </section>
 
@@ -1356,6 +1341,7 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
       </div>
     </section>
     <nav class="problem-navigation" aria-label="Problems in this set" data-i18n-aria-label="Problems in this set"><button class="ghost" type="button" id="previousProblem" data-i18n="Previous">Previous</button><button class="ghost" type="button" id="nextProblem" data-i18n="Next in this set">Next in this set</button></nav>
+    <div id="problemNavigationStatus" role="status"></div>
   </section>
 
   </main>
@@ -1409,29 +1395,29 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
 
   <footer>
     <span data-i18n="Connected services may receive text, audio or practice scores. Please do not include any confidential information.">Connected services may receive text, audio or practice scores. Please do not include any confidential information.</span>
-    <a href="agreement.html?v=2.3.3" target="_blank" rel="noopener" data-i18n="Privacy & use agreement">Privacy &amp; use agreement</a>
-    <a href="dataset-acknowledgements.html?v=2.3.3-bank-2.1.0" target="_blank" rel="noopener" data-i18n="Question banks and credits">Question banks and credits</a>
+    <a href="agreement.html?v=2.3.4" target="_blank" rel="noopener" data-i18n="Privacy & use agreement">Privacy &amp; use agreement</a>
+    <a href="dataset-acknowledgements.html?v=2.3.4-bank-2.1.0" target="_blank" rel="noopener" data-i18n="Question banks and credits">Question banks and credits</a>
     <a href="LICENSE" target="_blank" rel="noopener" data-i18n="Software license">Software license</a>
     <span class="site-credit"><span data-i18n="Developed by Ruoqing Zhu · ">Developed by Ruoqing Zhu · </span><a href="https://github.com/rqzhu-aide" target="_blank" rel="noopener noreferrer">GitHub: rqzhu-aide</a></span>
   </footer>
 </div>
 
-<script src="hosted-config.js?v=2.3.3-bank-2.1.0"></script>
-<script src="hosted-data.js?v=2.3.3"></script>
-<script src="online-connections.js?v=2.3.3"></script>
-<script src="online-turnstile.js?v=2.3.3"></script>
-<script src="online-services.js?v=2.3.3"></script>
-<script id="practiceBankManifest" src="practice-banks/manifest.js?v=2.3.3-bank-2.1.0"></script>
-<script src="answer-check.js?v=2.3.3-bank-2.1.0"></script>
-<script src="amc-figure-descriptions.js?v=2.3.3"></script>
+<script src="hosted-config.js?v=2.3.4-bank-2.1.0"></script>
+<script src="hosted-data.js?v=2.3.4"></script>
+<script src="online-connections.js?v=2.3.4"></script>
+<script src="online-turnstile.js?v=2.3.4"></script>
+<script src="online-services.js?v=2.3.4"></script>
+<script id="practiceBankManifest" src="practice-banks/manifest.js?v=2.3.4-bank-2.1.0"></script>
+<script src="answer-check.js?v=2.3.4-bank-2.1.0"></script>
+<script src="amc-figure-descriptions.js?v=2.3.4"></script>
 <script src="vendor/katex/katex.min.js"></script>
 <script src="vendor/katex/contrib/auto-render.min.js"></script>
-<script src="speech-input.js?v=2.3.3"></script>
-<script src="graph-evidence.js?v=2.3.3"></script>
-<script src="practice-feedback.js?v=2.3.3"></script>
-<script src="practice-recommendations.js?v=2.3.3"></script>
-<script src="topic-labels.js?v=2.3.3"></script>
-<script src="curriculum-path.js?v=2.3.3"></script>
+<script src="speech-input.js?v=2.3.4"></script>
+<script src="graph-evidence.js?v=2.3.4"></script>
+<script src="practice-feedback.js?v=2.3.4"></script>
+<script src="practice-recommendations.js?v=2.3.4"></script>
+<script src="topic-labels.js?v=2.3.4"></script>
+<script src="curriculum-path.js?v=2.3.4"></script>
 <script>
 (async function () {
   "use strict";
@@ -1467,11 +1453,6 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
   var hostedBanks = [];
   if (hosted) {
     uiAttribute(document.querySelector('.connection-status'), 'aria-label', 'Model connections');
-    ['decisionStatus', 'speechServiceStatus'].forEach(function (id) {
-      $(id).disabled = true; $(id).dataset.state = 'idle';
-      uiAttribute($(id), 'title', 'The website is awaiting an Ailleo Math Practice Service connection.');
-    });
-    ['decisionStatusText', 'speechServiceStatusText'].forEach(function (id) { uiText($(id), 'Not connected'); });
     uiAttribute($('openAnswer'), 'placeholder', 'Describe your answer, then compare it with the solution.');
     document.querySelector('.signals-footnote').hidden = true;
   }
@@ -1622,24 +1603,38 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
   var supplementalBanks = new Map((window.MathPracticeBankManifest || []).map(function (entry) {
     return [entry.id, {...entry, label: entry.id === 'im_first' ? 'Illustrative Mathematics (first edition)' : entry.name, questions: [], supplemental: true}];
   }));
+  var customBanks = hosted || !Array.isArray(window.CUSTOM_MATH_BANKS) ? [] : window.CUSTOM_MATH_BANKS.map(function (entry) {
+    return {...entry, custom: true};
+  });
   var repositories = [...supplementalBanks.values()].filter(function (bank) { return bank.id !== 'gsm8k'; });
   var otherBank = {id: 'other', label: 'Other', questions: [], supplemental: true};
   var BANK = BANKS[0], repositoryId = '', sourceSelectionSerial = 0;
   var pendingBanks = new Map(), supplementalRangeSize = 100;
   var supplementalVersion = new URL($('practiceBankManifest').src).search;
-  function usesGradeNavigation(bank) { return bank.id === 'cn-math'; }
+  function usesGradeNavigation(bank) { return bank.id === 'cn-math' || bank.custom; }
   var questionIndex = Object.create(null);
   function indexBank(bank) {
+    if (bank.supplemental) {
+      var seenLabels = new Set();
+      bank.repeatedLabels = new Set();
+      bank.questions.forEach(function (q) {
+        var label = q.sourceInfo?.label;
+        if (label && seenLabels.has(label)) bank.repeatedLabels.add(label);
+        seenLabels.add(label);
+      });
+    }
     bank.questions.forEach(function (q) {
       if (bank.supplemental) q.figuresBase = bank.figuresBase;
       questionIndex[q.id] = {question: q, bank: bank};
     });
   }
-  BANKS.forEach(indexBank);
+  BANKS.concat(customBanks).forEach(indexBank);
   function supplementalBankForQuestion(id) {
     var sourceId = id && id.includes('__') && id.split('__', 1)[0];
     return sourceId && [...supplementalBanks.values()].find(function (bank) { return bank.sourceIds.includes(sourceId); });
   }
+  function sourceValue(bank) { return bank.custom ? 'custom:' + bank.id : bank.id; }
+  function usesSplitNavigation(bank) { return bank === supplementalBanks.get('gsm8k'); }
   function loadSupplementalBank(bank) {
     if (bank.questions.length) return Promise.resolve();
     if (!pendingBanks.has(bank.id)) {
@@ -1664,6 +1659,19 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
     }
     return pendingBanks.get(bank.id);
   }
+  async function prepareTopicQuestions(candidates) {
+    var banks = new Set();
+    candidates.forEach(function (candidate) {
+      if (questionIndex[candidate.questionId]) return;
+      var bank = [...supplementalBanks.values()].find(function (entry) {
+        return entry.id === candidate.bank || entry.sourceIds.includes(candidate.bank);
+      }) || supplementalBankForQuestion(candidate.questionId);
+      if (bank) banks.add(bank);
+    });
+    return (await Promise.allSettled([...banks].map(loadSupplementalBank))).every(function (result) {
+      return result.status === 'fulfilled';
+    });
+  }
   function restoreNotebookBanks() {
     var missing = new Set(Object.keys(notebook).filter(function (id) {
       return !questionIndex[id] && !notebook[id].removed && (notebook[id].saved || notebook[id].last);
@@ -1676,7 +1684,7 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
     repository: $('selRepository'), split: $('selSplit'), range: $('selRange'), supplementalProblem: $('selSupplementalProblem'),
     display: $("poolDisplay"), body: $("questionBody"), hint: $("poolHint"), count: $("poolCount"), reset: $("poolReset"), status: $('bankStatus')
   };
-  var poolPrompt = 'Choose a year and problem to begin.';
+  var poolPrompt = '';
   function setPoolHint(source) {
     pool.hint.hidden = !source;
     pool.hint.removeAttribute('data-i18n');
@@ -1702,14 +1710,15 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
   function saveSubmission(snapshot) {
     lastSubmitted = snapshot;
     var id = snapshot.question.id, now = Date.now();
-    if (practiceRecommendations && ['cn-math', 'amc'].includes(snapshot.bank)) {
+    if (practiceRecommendations && ['cn-math', 'amc'].includes(snapshot.bank) &&
+        !answerTools.isSelfReview(snapshot.question) && !answerTools.isStaticPractice(snapshot.question, snapshot.bank)) {
       var notebookAnswer = notebook[id]?.last?.answer;
       var previousAnswer = snapshot.turn?.previous?.answer ?? notebookAnswer;
       // An unchanged resubmission can still refer to an earlier, different turn.
       var answerChanged = answerTools.hasAnswer(previousAnswer) && !answerTools.same(previousAnswer, snapshot.answer) &&
         !answerTools.same(notebookAnswer, snapshot.answer);
       practiceRecommendations.record(snapshot.question, snapshot.bank, snapshot.answer,
-        {answerChanged, revisionId: snapshot.turn?.revisionId});
+        {answerChanged, revisionId: snapshot.turn?.revisionId, assistance: snapshot.turn?.assistance});
     }
     var approach = {answer: answerTools.copy(snapshot.answer), thoughts: snapshot.thoughts};
     var context = PracticeFeedback.savedContext(feedback.state(), id, snapshot.bank);
@@ -1750,7 +1759,10 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
       button.setAttribute('aria-current', currentQuestion && currentQuestion.id === id ? 'true' : 'false');
       button.appendChild(uiEl('span', null, function () {
         var label = t(item.saved ? 'Saved for another look' : 'Recent work');
-        if (item.submissions) return label + ' · ' + t(item.submissions === 1 ? '{count} approach submitted' : '{count} approaches submitted', {count: item.submissions});
+        if (item.submissions) {
+          var attempts = t(item.submissions === 1 ? '{count} approach submitted' : '{count} approaches submitted', {count: item.submissions});
+          return [label, attempts].concat(answerTools.isSelfReview(q) ? [t('Self-review')] : []).join(' · ');
+        }
         return recentDraft(id) ? label + ' · ' + t('Draft') : label;
       }));
       button.addEventListener('click', function () { goToQuestion(q).then(focusQuestion); });
@@ -1791,9 +1803,11 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
   function updatePracticeTools() {
     var q = currentQuestion;
     if (practiceRecommendations) practiceRecommendations.refresh();
-    $('practiceWelcome').hidden = !!q;
+    $('practiceWelcome').hidden = !!q || !BANK.questions.length;
+    $('pickerActionLabel').hidden = !q;
     $('thoughtsCard').hidden = !q;
     uiText($('pickerTitle'), function () { return q ? questionTitle(q) : t('Find a problem'); });
+    updatePracticeNavigation();
     if (!q) { renderNotebook(); return; }
     var entry = notebook[q.id] || {};
     uiText($('bookmarkProblem'), entry.saved ? 'Saved to notebook' : 'Save to notebook');
@@ -1804,22 +1818,38 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
     uiText($('earlierAnswer'), function () { return entry.first ? (answerTools.hasAnswer(entry.first.answer) ? t('Your first answer: {answer}', {answer: answerTools.format(entry.first.answer)}) : t('No answer recorded for this approach.')) : ''; });
     $('earlierWork').textContent = entry.first ? entry.first.thoughts : '';
     $('earlierWork').hidden = !firstThinking;
-    var group = problemGroup();
-    var index = group.findIndex(function (item) { return item.id === q.id; });
-    $('previousProblem').disabled = index <= 0;
-    $('nextProblem').disabled = index < 0 || index >= group.length - 1;
     renderNotebook();
   }
-  function goToQuestion(q) {
+  function updatePracticeNavigation() {
+    var id = currentQuestion && currentQuestion.id;
+    var topic = id && practicePath?.navigation(id);
+    var previous = $('previousProblem'), next = $('nextProblem');
+    var status = $('problemNavigationStatus'), message = topic?.message || '';
+    if (status.textContent !== t(message)) uiText(status, message);
+    [previous, next].forEach(function (button) {
+      if (topic?.pending) button.setAttribute('aria-disabled', 'true');
+      else button.removeAttribute('aria-disabled');
+    });
+    if (topic) {
+      previous.disabled = !topic.previous;
+      next.disabled = !topic.next;
+      return;
+    }
+    var group = id ? problemGroup() : [];
+    var index = group.findIndex(function (item) { return item.id === id; });
+    previous.disabled = index <= 0;
+    next.disabled = index < 0 || index >= group.length - 1;
+  }
+  function goToQuestion(q, fromTopic) {
     var source = questionIndex[q.id];
     if (!source) return Promise.resolve(null);
     sourceSelectionSerial++;
     saveDraft();
+    if (!fromTopic) practicePath?.clearSelection();
     var sameBank = BANK === source.bank;
     BANK = source.bank;
     configureBank();
     if (BANK.supplemental) {
-      selectPickerTab('source');
       if (sameBank) pool.supplementalProblem.value = q.id;
       if (!sameBank || pool.supplementalProblem.value !== q.id) fillSupplementalSelectors(q);
     } else {
@@ -1834,11 +1864,12 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
     return loaded;
   }
   function problemGroup() {
-    if (BANK.supplemental) return BANK.id === 'gsm8k' ? BANK.questions.filter(function (q) { return q.batch === pool.split.value; }) : BANK.questions;
+    if (BANK.supplemental) return usesSplitNavigation(BANK) ? BANK.questions.filter(function (q) { return q.batch === pool.split.value; }) : BANK.questions;
     return qsIn(pool.level.value, +pool.year.value, pool.batch.value).sort(function (a, b) { return a.number - b.number; });
   }
   function moveProblem(step) {
     if (!currentQuestion) return;
+    if (practicePath?.nodeId(currentQuestion.id)) return practicePath.move(currentQuestion.id, step);
     var group = problemGroup();
     var index = group.findIndex(function (q) { return q.id === currentQuestion.id; });
     if (group[index + step]) goToQuestion(group[index + step]).then(focusQuestion);
@@ -1861,7 +1892,7 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
     if (currentQuestion) openSolution(currentQuestion, this);
   });
   $('beginPractice').addEventListener('click', function () {
-    var candidates = BANK.supplemental ? supplementalRange() : BANK.questions.filter(function (q) { return q.level === pool.level.value; })
+    var candidates = BANK.supplemental ? supplementalRange() : qsIn(pool.level.value, pool.year.value ? Number(pool.year.value) : null, pool.batch.value || null)
       .sort(function (a,b) { return (b.year || 0) - (a.year || 0) || a.number - b.number; });
     if (candidates[0]) goToQuestion(candidates[0]).then(focusQuestion);
   });
@@ -1930,7 +1961,8 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
     BANK.questions.forEach(function (q) { levelsPresent[q.level] = 1; });
     var levels = Object.keys(levelsPresent).sort();
     setOptions(pool.level, levels.map(function (l) { return [l, l]; }));
-    pool.level.value = levels.indexOf('AMC 8') >= 0 ? 'AMC 8' : levels.indexOf('Primary') >= 0 ? 'Primary' : levels[0] || '';
+    pool.defaultLevel = levels.includes('AMC 8') ? 'AMC 8' : levels.includes('Primary') ? 'Primary' : levels[0] || '';
+    pool.level.value = pool.defaultLevel;
     fillYearOptions();
   }
   function fillYearOptions() {
@@ -1944,6 +1976,7 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
   function fillBatches() {
     var l = pool.level.value, y = +pool.year.value;
     if (!pool.year.value) {
+      $('topicField').hidden = true;
       setOptions(pool.batch, [], usesGradeNavigation(BANK) ? 'Choose topic' : 'Choose batch');
       pool.batch.value = "";
       pool.batch.disabled = true;
@@ -1952,6 +1985,7 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
     }
     pool.batch.disabled = false;
     var batches = uniq(qsIn(l, y, null).map(function (q) { return q.batch; })).sort();
+    $('topicField').hidden = batches.length === 1 && batches[0] === 'NA';
     var sourceBank = BANK;
     function batchLabel(b) { var q = qsIn(l, y, b)[0]; return usesGradeNavigation(sourceBank) && q.topic ? function () { return topicName(q); } : b; }
     if (batches.length === 1) {
@@ -1967,6 +2001,8 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
     fillNums();
   }
   function fillNums() {
+    pool.reset.hidden = !pool.year.value && pool.level.value === pool.defaultLevel;
+    $('sourceProblemField').hidden = !pool.batch.value || !pool.year.value;
     if (!pool.batch.value || !pool.year.value) {
       setOptions(pool.num, [], 'Choose problem');
       pool.num.value = "";
@@ -2058,15 +2094,32 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
     wrap.appendChild(img);
     return wrap;
   }
+  function appendQuestionText(node, text) {
+    var end = 0;
+    if (text.includes('**')) {
+      // Keep math intact while rendering the emphasis used in question-bank prose.
+      var tokens = BANK.supplemental
+        ? /\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]|\*\*([^\s*](?:[^*\n]*?[^\s*])?)\*\*/g
+        : /\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]|\$\$[\s\S]*?\$\$|\$(?:\\.|[^$])*?\$|\*\*([^\s*](?:[^*\n]*?[^\s*])?)\*\*/g;
+      for (var match of text.matchAll(tokens)) {
+        if (match[1] === undefined) continue;
+        node.appendChild(document.createTextNode(text.slice(end, match.index)));
+        node.appendChild(el('strong', null, match[1]));
+        end = match.index + match[0].length;
+      }
+    }
+    node.appendChild(document.createTextNode(text.slice(end)));
+  }
   function richContent(content, q, cls, skip, selectable) {
     var node = el(selectable ? "span" : "div", (cls || "") + " rich-content");
+    node.lang = q.language || 'en';
     var re = new RegExp(FIGRE.source, "g"), last = 0, match;
     while ((match = re.exec(content || "")) !== null) {
-      node.appendChild(document.createTextNode(content.slice(last, match.index)));
+      appendQuestionText(node, content.slice(last, match.index));
       if (!skip || skip.indexOf(match[2]) < 0) node.appendChild(figEl(match[2], q, selectable));
       last = re.lastIndex;
     }
-    node.appendChild(document.createTextNode((content || "").slice(last)));
+    appendQuestionText(node, (content || "").slice(last));
     return node;
   }
 
@@ -2152,7 +2205,7 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
       }
     }
     if (q.editorialNote) box.appendChild(el("p", "pool-hint", q.editorialNote.split(" See processing code/")[0]));
-    if (BANK.supplemental) box.appendChild(questionSourceCredits(q, BANK));
+    if (BANK.supplemental || BANK.custom) box.appendChild(questionSourceCredits(q, BANK));
 
     pool.body.replaceChildren(box);
     renderAnswerExample(q);
@@ -2201,8 +2254,11 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
     var origin = httpURL(source.sourceURL || q.sourceURL);
     if (origin) links.appendChild(creditLink('Original source', origin));
     appendLicense(links, source);
-    if (links.childNodes.length) links.appendChild(document.createTextNode(' · '));
-    links.appendChild(creditLink('Source notes', sourceCreditsURL(bank)));
+    var notes = sourceCreditsURL(bank);
+    if (notes && notes !== origin) {
+      if (links.childNodes.length) links.appendChild(document.createTextNode(' · '));
+      links.appendChild(creditLink(bank.custom ? 'Collection source' : 'Source notes', notes));
+    }
     details.appendChild(links);
     if (source.adaptation || source.changes) details.appendChild(el('p', null, source.adaptation || source.changes));
     var seen = new Set();
@@ -2251,6 +2307,7 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
   function formattedContent(text, q, skip) {
     if (!/^\s*\|[^\n]+\|\s*$/m.test(text)) return richContent(text, q, 'q-text', skip);
     var content = el('div', 'q-text rich-content');
+    content.lang = q.language || 'en';
     text.split(/(\r?\n\s*\r?\n)/).forEach(function (part) {
       var lines = part.trim().split(/\r?\n/);
       if (lines.length >= 3 && lines.every(function (line) { return /^\s*\|.*\|\s*$/.test(line); })) {
@@ -2282,21 +2339,16 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
     var gradingNotice = window.MathPracticeAnswers.gradingNotice(q);
     var answerLine = el('div', 'sol-answer'), values = answerTools.responses(q), kind = q.responseType || 'choice';
     if (gradingNotice !== null) answerLine.appendChild(uiEl('span', null, 'Not graded. '));
-    var referenceLabel = q.responseType === 'self' && q.answerRubric ? 'Review criteria: ' : !values.length ? 'Answer not yet verified' : gradingNotice !== null ? (Array.isArray(q.acceptedResponses) ? 'Recorded reference: ' : 'Historical printed key: ') : kind === 'choice' ? (values.length > 1 ? 'Accepted answers: ' : 'Correct answer: ') : kind === 'multiSelect' ? 'Accepted selections: ' : values.length > 1 ? 'Reference answers: ' : 'Reference answer: ';
+    var rubric = answerTools.reviewRubric(q);
+    var referenceLabel = rubric ? 'Review criteria: ' : !values.length ? 'Answer not yet verified' : gradingNotice !== null ? (Array.isArray(q.acceptedResponses) ? 'Recorded reference: ' : 'Historical printed key: ') : kind === 'choice' ? (values.length > 1 ? 'Accepted answers: ' : 'Correct answer: ') : kind === 'multiSelect' ? 'Accepted selections: ' : values.length > 1 ? 'Reference answers: ' : 'Reference answer: ';
     answerLine.appendChild(uiEl('span', null, referenceLabel));
-    if (q.responseType === 'self' && q.answerRubric) answerLine.appendChild(richContent(q.answerRubric, q));
+    if (rubric) answerLine.appendChild(richContent(rubric, q));
     else values.forEach(function (value, index) {
       if (index) answerLine.appendChild(uiEl('span', null, ' or '));
       var formatted = answerTools.format(value); answerLine.appendChild(richContent(kind === 'choice' || kind === 'multiSelect' ? '(' + formatted + ')' : formatted, q));
     });
     if (referenceLabel === 'Historical printed key: ') answerLine.appendChild(document.createTextNode('.'));
-    var comparisonOnly = q.responseType === 'self' && [
-      'Compare your answer and reasoning with the worked solution.',
-      'Compare your result and reasoning with a worked solution.'
-    ].includes(q.answerRubric);
-    if (!comparisonOnly || !q.solutionMethods?.some(function (method) { return method.explanation?.trim(); })) {
-      body.appendChild(answerLine);
-    }
+    if (!answerTools.isSelfReview(q) || rubric || values.length) body.appendChild(answerLine);
     if (gradingNotice !== null) body.appendChild(el('p', 'pool-hint', gradingNotice));
     var methods = Array.isArray(q.solutionMethods) ? q.solutionMethods : null;
     var written = methods && methods.filter(function(method){return typeof method.explanation === 'string' && method.explanation.trim();});
@@ -2310,9 +2362,13 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
     if (methods && written.length) {
       written.forEach(function(method){
         var section = el('section', 'solution-method');
-        section.appendChild(method.label || method.title ? el('h3', 'solution-method-title', method.label || method.title) : uiEl('h3', 'solution-method-title', 'Worked explanation'));
+        var methodName = method.label || method.title;
+        var heading = methodName ? el('h3', 'solution-method-title', methodName) : uiEl('h3', 'solution-method-title', 'Worked explanation');
+        if (methodName) heading.lang = q.language || 'en';
+        section.appendChild(heading);
         section.appendChild(formattedContent(displaySolution(method.explanation), q));
-        var credit = methodCredit(method.provenance, questionIndex[q.id].bank.supplemental);
+        var sourceBank = questionIndex[q.id].bank;
+        var credit = methodCredit(method.provenance, sourceBank.supplemental || sourceBank.custom);
         if (credit) section.appendChild(credit);
         var refs = method.provenance && method.provenance.references;
         if (Array.isArray(refs)) {
@@ -2429,29 +2485,42 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
   }
 
   function initPool() {
-    var choices = BANKS.concat(supplementalBanks.get('gsm8k') || [], otherBank);
-    setOptions(pool.bank, choices.map(function (b) { return [b.id, b.label || 'AMC contests']; }));
+    var choices = BANKS.concat(customBanks, supplementalBanks.get('gsm8k') || [], otherBank);
+    setOptions(pool.bank, choices.map(function (b) { return [sourceValue(b), b.label || 'AMC contests']; }));
     setOptions(pool.repository, repositories.map(function (b) { return [b.id, b.label]; }), 'Choose a repository');
     pool.bank.addEventListener('change', function () {
       var choice = pool.bank.value;
-      chooseSource(choice === 'other' ? supplementalBanks.get(repositoryId) || otherBank : choices.find(function (b) { return b.id === choice; }));
+      chooseSource(choice === 'other' ? supplementalBanks.get(repositoryId) || otherBank : choices.find(function (b) { return sourceValue(b) === choice; }));
     });
     pool.repository.addEventListener('change', function () {
       repositoryId = pool.repository.value;
       chooseSource(supplementalBanks.get(repositoryId) || otherBank);
     });
-    pool.level.addEventListener("change", function () { fillYearOptions(); });
-    pool.year.addEventListener("change", function () { fillBatches(); });
-    pool.batch.addEventListener("change", function () { fillNums(); });
-    pool.num.addEventListener("change", function () { loadQuestion(); });
+    pool.level.addEventListener("change", function () { practicePath?.clearSelection(); fillYearOptions(); updatePracticeURL(); });
+    pool.year.addEventListener("change", function () { practicePath?.clearSelection(); fillBatches(); updatePracticeURL(); });
+    pool.batch.addEventListener("change", function () { practicePath?.clearSelection(); fillNums(); updatePracticeURL(); });
+    function openSelectedProblem() {
+      practicePath?.clearSelection();
+      if (!currentQ()) updatePracticeURL();
+      loadQuestion().then(focusQuestion);
+    }
+    [pool.num, pool.supplementalProblem].forEach(function (field) {
+      field.addEventListener('change', openSelectedProblem);
+      field.addEventListener('keydown', function (event) {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !field.showPicker) return;
+        if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+        // Browse the native list before committing to a question with Enter.
+        try { field.showPicker(); event.preventDefault(); } catch (_) {}
+      });
+    });
     pool.reset.addEventListener("click", function () {
+      practicePath?.clearSelection();
       fillYears();   /* re-selects AMC 8 and clears the rest */
       updatePracticeURL();
       pool.level.focus();
     });
-    pool.split.addEventListener('change', function () { fillSupplementalRanges(); clearQuestion(); updatePracticeURL(); });
-    pool.range.addEventListener('change', function () { fillSupplementalProblems(); clearQuestion(); updatePracticeURL(); });
-    pool.supplementalProblem.addEventListener('change', function () { if (!pool.supplementalProblem.value) updatePracticeURL(); loadQuestion(); });
+    pool.split.addEventListener('change', function () { practicePath?.clearSelection(); fillSupplementalRanges(); clearQuestion(); updatePracticeURL(); });
+    pool.range.addEventListener('change', function () { practicePath?.clearSelection(); fillSupplementalProblems(); clearQuestion(); updatePracticeURL(); });
     configureBank(); fillYears();
     restoreNotebookBanks();
   }
@@ -2459,16 +2528,19 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
   function updatePracticeURL(q) {
     if (location.protocol === 'file:') return;
     var url = new URL(location.href);
-    if (BANK.supplemental) url.searchParams.set('bank', BANK.id);
+    if (BANK.supplemental || BANK.custom) url.searchParams.set('bank', BANK.id);
     else url.searchParams.delete('bank');
     if (q) url.searchParams.set('problem', q.id);
     else url.searchParams.delete('problem');
     if (url.href !== location.href) history.replaceState(null, '', url.href);
   }
-  function sourceCreditsURL(bank) { return 'dataset-acknowledgements.html' + supplementalVersion + '#' + bank.id; }
+  function sourceCreditsURL(bank) {
+    return bank.custom ? httpURL(bank.sourceURL) : 'dataset-acknowledgements.html' + supplementalVersion + '#' + encodeURIComponent(bank.id);
+  }
   async function chooseSource(bank, linkedId, fromLocation) {
     if (!bank) return;
     var serial = ++sourceSelectionSerial;
+    practicePath?.clearSelection();
     clearQuestion();
     BANK = bank;
     configureBank();
@@ -2482,7 +2554,7 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
         var retry = uiEl('button', 'ghost', 'Try again');
         retry.type = 'button';
         retry.addEventListener('click', function () {
-          (bank.id === 'gsm8k' ? pool.bank : pool.repository).focus();
+          (usesSplitNavigation(bank) ? pool.bank : pool.repository).focus();
           chooseSource(bank, linkedId, fromLocation);
         });
         pool.status.replaceChildren(uiEl('span', null, 'Could not load this question bank.'), retry);
@@ -2505,13 +2577,18 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
     var numbered = t('Problem {number}', {number: number});
     var label = q.sourceInfo?.label;
     if (bank.id === 'gsm8k' || !label) return numbered;
+    if (bank.repeatedLabels?.has(label)) {
+      var variant = q.sourceInfo?.position?.number;
+      if (bank.id === 'numbas' && Number.isInteger(variant)) return label + ' · ' + t('Variant {number}', {number: variant});
+      return numbered + ' · ' + label;
+    }
     return bank.id === 'oatutor' ? numbered + ' · ' + label : label;
   }
   function gsmProblemRange(q) { return Math.floor(((q.sourceNumber || q.number) - 1) / supplementalRangeSize); }
   function gsmSplitLabel(split) { return split === 'train' ? 'Training set' : 'Test set'; }
   function supplementalRange() {
     var group = problemGroup();
-    return BANK.id === 'gsm8k' ? group.filter(function (q) { return gsmProblemRange(q) === +pool.range.value; }) : group;
+    return usesSplitNavigation(BANK) ? group.filter(function (q) { return gsmProblemRange(q) === +pool.range.value; }) : group;
   }
   function fillSupplementalProblems(q) {
     var bank = BANK;
@@ -2533,7 +2610,7 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
     fillSupplementalProblems(q);
   }
   function fillSupplementalSelectors(q) {
-    if (BANK.id === 'gsm8k') {
+    if (usesSplitNavigation(BANK)) {
       var splits = ['train', 'test'].filter(function (split) { return BANK.questions.some(function (item) { return item.batch === split; }); });
       setOptions(pool.split, splits.map(function (split) { return [split, gsmSplitLabel(split)]; }));
       pool.split.value = q?.batch || splits[0] || '';
@@ -2544,10 +2621,10 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
   function configureBank() {
     var cn = BANK.id === 'cn-math';
     var curriculum = usesGradeNavigation(BANK);
-    var supplemental = BANK.supplemental, gsm = BANK.id === 'gsm8k', other = BANK === otherBank;
+    var supplemental = BANK.supplemental, gsm = usesSplitNavigation(BANK), other = BANK === otherBank;
     var ready = BANK.questions.length > 0, usingRepository = supplemental && !gsm && !other;
     if (usingRepository) repositoryId = BANK.id;
-    pool.bank.value = usingRepository ? 'other' : BANK.id;
+    pool.bank.value = usingRepository ? 'other' : sourceValue(BANK);
     $('repositoryField').hidden = pool.bank.value !== 'other';
     pool.repository.value = usingRepository ? BANK.id : '';
     $('poolSelectors').hidden = !!supplemental || !ready;
@@ -2556,21 +2633,26 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
     $('splitField').hidden = !gsm;
     $('rangeField').hidden = !gsm;
     $('beginPractice').disabled = !ready;
+    $('practiceWelcome').hidden = !!currentQuestion || !ready;
     pool.status.replaceChildren();
     var count = supplemental ? BANK.count : BANK.questions.length;
     $('poolCountLine').hidden = !count;
     uiText(pool.count, {key: cn ? '{count} English questions' : supplemental ? (count === 1 ? '{count} question' : '{count} questions') : '{count} problems banked', params: {count: count}});
     var sourceNotice = $('bankNotice');
-    sourceNotice.hidden = !supplemental || other;
-    if (supplemental && !other) sourceNotice.href = sourceCreditsURL(BANK);
+    var notes = !other && sourceCreditsURL(BANK);
+    sourceNotice.hidden = !notes;
+    if (notes) {
+      sourceNotice.href = notes;
+      uiText(sourceNotice, BANK.custom ? 'Collection source' : 'Source notes');
+    } else sourceNotice.removeAttribute('href');
     if (supplemental) {
-      poolPrompt = other ? 'Choose a repository to find a problem.' : ready ? 'Choose a problem from this collection or start below.' : '';
+      poolPrompt = '';
     } else {
       uiText($('yearLabel'), curriculum ? 'Grade / unit' : 'Year');
       uiText($('batchLabel'), curriculum ? 'Topic' : 'Batch');
       $('poolSelectors').dataset.bank = BANK.id;
       $('poolSelectors').dataset.navigation = curriculum ? 'curriculum' : 'contest';
-      poolPrompt = !ready ? 'Practice data could not load. Check your connection and reload this page.' : cn ? 'Explore a curriculum topic, or start with a problem below.' : 'Start with an AMC 8 problem, or browse the collection above.';
+      poolPrompt = ready ? '' : 'Practice data could not load. Check your connection and reload this page.';
     }
     setPoolHint(poolPrompt);
   }
@@ -2580,7 +2662,7 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
   }
   function questionTitle(q) {
     var bank = questionIndex[q.id].bank;
-    if (bank.supplemental) return t(bank.label) + ' · ' + (bank.id === 'gsm8k' ? t(gsmSplitLabel(q.batch)) + ' · ' : '') + supplementalProblemName(q, bank);
+    if (bank.supplemental) return t(bank.label) + ' · ' + (usesSplitNavigation(bank) ? t(gsmSplitLabel(q.batch)) + ' · ' : '') + supplementalProblemName(q, bank);
     return usesGradeNavigation(bank) ? gradeName(q.unit) + ' · ' + topicName(q) + ' · ' + t('Problem {number}', {number: q.number}) : q.level + ' ' + q.year + (q.batch !== 'NA' ? ' ' + q.batch : '') + ' · ' + t('Problem {number}', {number: q.number});
   }
 
@@ -2600,22 +2682,62 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
   els.panelToggle.addEventListener("click", function () { setCollapsed(els.panel.dataset.collapsed !== "true"); });
   var connections = {
     inference: { label: "Math Tutor LLM", button: $("inferenceStatus"), text: $("inferenceStatusText") },
-    speech: { label: "Speech-to-Text LLM", button: $("speechServiceStatus"), text: $("speechServiceStatusText") },
-    decision: { label: "Sentiment Check LLM", button: $("decisionStatus"), text: $("decisionStatusText") }
+    speech: {health: 'unchecked'},
+    decision: {health: 'unchecked'}
   };
-  function setConnection(role, state, text, message) {
-    var connection = connections[role];
+  var ailleoBadge = {label: 'Ailleo Math Practice Service', button: $('ailleoStatus'), text: $('ailleoStatusText')};
+  var bundleLabels = {
+    unchecked: ['idle', 'Not checked'], checking: ['checking', 'Checking...'], reachable: ['ok', 'Reachable'],
+    partial: ['warning', 'Partially available'], unavailable: ['down', 'Unavailable'],
+    unverified: ['warning', 'Could not verify'], unconfigured: ['idle', 'Not configured']
+  };
+  function showConnection(connection, state, text, message, canCheck) {
+    connection.button.disabled = !canCheck;
     connection.button.dataset.state = state;
-    uiAttribute(connection.button, 'aria-label', function () { return t('{label}: {state}. Check again.', {label: t(connection.label), state: t(text)}); });
+    uiAttribute(connection.button, 'aria-label', function () { return t(canCheck ? '{label}: {state}. Check again.' : '{label}: {state}', {label: t(connection.label), state: t(text)}); });
     uiText(connection.text, text);
-    uiAttribute(connection.button, 'title', function () { return t('{message} Select to check again.', {message: t(message)}); });
+    uiAttribute(connection.button, 'title', function () { return canCheck ? t('{message} Select to check again.', {message: t(message)}) : t(message); });
+  }
+  function localBundleStatus() {
+    var states = [connections.speech.health, connections.decision.health];
+    if (location.protocol === 'file:') return {state: 'unconfigured', canCheck: false};
+    var state = states[0];
+    if (states.includes('checking')) state = 'checking';
+    else if (states.includes('unverified')) state = 'unverified';
+    else if (states.includes('unchecked')) state = 'unchecked';
+    else if (states[0] !== states[1]) state = states.includes('reachable') ? 'partial' : 'unavailable';
+    return {state: state, canCheck: true};
+  }
+  function renderAilleoStatus() {
+    var status = hosted ? window.MathPracticeServices?.bundleStatus?.() : localBundleStatus();
+    var label = bundleLabels[status?.state] || bundleLabels.unconfigured;
+    showConnection(ailleoBadge, label[0], label[1], status?.canCheck ? 'Check whether the Ailleo Math Practice Service is reachable.' : 'Open Ailleo Math Practice Service in Settings.', !!status?.canCheck);
+  }
+  function setConnection(role, state, text, message) {
+    if (role === 'inference') return showConnection(connections.inference, state, text, message, true);
+    if (!hosted) {
+      if (state === 'ok') connections[role].health = 'reachable';
+      else if (state === 'checking') connections[role].health = 'checking';
+      else if (text === 'Not configured') connections[role].health = 'unconfigured';
+      else connections[role].health = state === 'down' ? 'unavailable' : 'unverified';
+    }
+    renderAilleoStatus();
+  }
+  function checkAilleoStatus() {
+    if (hosted) {
+      var service = window.MathPracticeServices;
+      if (service?.bundleStatus?.().canCheck) return service.checkBundle();
+      renderAilleoStatus();
+      return Promise.resolve();
+    }
+    return Promise.all([ping('speech', true), ping('decision', true)]);
   }
   function experimentalEnabled() { return window.MathPracticeAgreement.experimentalEnabled?.() === true; }
   function ping(role, check) {
     var connection = connections[role];
-    if (!hosted && role !== 'inference' && !experimentalEnabled()) {
+    if (!hosted && role !== 'inference' && !experimentalEnabled() && check !== true) {
       connection.configured = false;
-      setConnection(role, 'idle', 'Off', 'Open Ailleo Math Practice Service in Settings.');
+      renderAilleoStatus();
       return Promise.resolve();
     }
     if (connection.pending) return connection.pending;
@@ -2623,30 +2745,21 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
       connection.configured = false;
       if (role !== 'inference') {
         var service = window.MathPracticeServices;
-        function refreshService() {
-          var status = service ? service.status(role) : {configured: false, enabled: false};
-          connection.configured = status.configured && status.enabled;
-          connection.button.disabled = false;
-          setConnection(role, status.available === true && connection.configured ? 'ok' : 'idle',
-            !status.configured ? 'Not connected' : !status.enabled ? 'Off' : status.available === true ? 'Service reachable' : status.available === false ? 'Unavailable' : 'On',
-            !status.configured ? 'The website is awaiting an Ailleo Math Practice Service connection.' : !status.enabled ? 'Open Ailleo Math Practice Service in Settings.' : 'Check whether the Ailleo Math Practice Service is reachable.');
-          if (role === 'speech' && speechInput) {
-            if (!connection.configured && speechInput.busy()) speechInput.reset();
-            speechInput.sync();
-          }
-          if (role === 'decision' && feedback) {
-            if (!connection.configured && feedback.signalRequest) {
-              feedback.signalSerial++; feedback.signalRequest.abort(); feedback.signalRequest = null;
-            }
-            if (!feedback.evidence) resetSignalsMessage();
-            else if (!connection.configured && !feedback.evidence.signals) feedback.skipSignals();
-          }
+        var status = service ? service.status(role) : {configured: false, enabled: false};
+        connection.configured = status.configured && status.enabled;
+        if (role === 'speech' && speechInput) {
+          if (!connection.configured && speechInput.busy()) speechInput.reset();
+          speechInput.sync();
         }
-        refreshService();
-        if (check !== true || !connection.configured) return Promise.resolve();
-        setConnection(role, 'checking', 'Checking...', 'Checking the saved connection.');
-        connection.pending = service.check(role).catch(function () {}).finally(function () { connection.pending = null; refreshService(); });
-        return connection.pending;
+        if (role === 'decision' && feedback) {
+          if (!connection.configured && feedback.signalRequest) {
+            feedback.signalSerial++; feedback.signalRequest.abort(); feedback.signalRequest = null;
+          }
+          if (!feedback.evidence) resetSignalsMessage();
+          else if (!connection.configured && !feedback.evidence.signals) feedback.skipSignals();
+        }
+        renderAilleoStatus();
+        return Promise.resolve();
       }
       connection.button.disabled = false;
       setConnection(role, 'checking', 'Checking...', 'Checking the saved connection.');
@@ -2655,7 +2768,7 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
         return window.MathPracticeOnline.status();
       }).then(function (value) {
         connection.configured = value.configured === true;
-        setConnection(role, value.ready ? 'ok' : 'idle', value.ready ? 'Ready' : connection.configured ? 'Not tested' : 'Not configured',
+        setConnection(role, value.ready ? 'ok' : 'idle', value.needsKey ? 'API key needed' : value.ready ? 'Ready' : connection.configured ? 'Not tested' : 'Not configured',
           value.message || 'Connect your own API in Model settings.');
       }).catch(function () {
         setConnection(role, 'down', 'Offline', 'Check your tutor connection in Model settings.');
@@ -2672,11 +2785,11 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
     connection.pending = fetch("/api/status/" + role, {signal: controller.signal})
       .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
       .then(function (j) {
-        if (role !== 'inference' && !experimentalEnabled()) return;
-        connection.configured = j.configured === true;
+        if (typeof j?.configured !== 'boolean' || typeof j?.ready !== 'boolean') throw new Error('Invalid connection status');
+        connection.configured = j.configured === true && (role === 'inference' || experimentalEnabled());
         if (Array.isArray(j.localEvidenceItems)) connections.decision.localEvidenceItems = j.localEvidenceItems;
-        var label = connection.configured ? j.label || (j.ready === true ? "Ready" : "Offline") : "Not configured";
-        var state = !connection.configured || label === "Not tested" ? "idle" : j.ready === true ? "ok" : "down";
+        var label = j.configured ? j.label || (j.ready === true ? "Ready" : "Offline") : "Not configured";
+        var state = !j.configured || label === "Not tested" ? "idle" : j.ready === true ? "ok" : "down";
         setConnection(role, state, label, j.message || "Add an optional connection in Settings.");
       })
       .catch(function () { connection.configured = false; setConnection(role, "idle", "Practice mode", "Answer checks and solutions work without the backend. Start the local launcher to add optional model connections."); })
@@ -2705,14 +2818,10 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
     var connectionDialog = $('connectionDialog'), connectionFrame = $('connectionFrame');
     var connectionLink = document.querySelector('.connection-settings');
     connectionLink.setAttribute('aria-haspopup', 'dialog');
-    function openConnectionSettings(tab) {
+    function openConnectionSettings() {
       document.querySelector('.connections-menu').open = false;
       saveDraft();
-      if (tab || !connectionFrame.getAttribute('src')) {
-        var destination = new URL(connectionLink.href);
-        if (tab) destination.hash = tab;
-        connectionFrame.src = destination.href;
-      }
+      if (!connectionFrame.getAttribute('src')) connectionFrame.src = connectionLink.href;
       connectionDialog.showModal();
       document.body.classList.add('modal-open');
     }
@@ -2721,11 +2830,11 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
       event.preventDefault();
       openConnectionSettings();
     });
-    Object.keys(connections).forEach(function (role) {
-      connections[role].button.addEventListener('click', function () {
-        if (role !== 'inference' && (!experimentalEnabled() || hosted && !connections[role].configured)) openConnectionSettings('service');
-        else ping(role, true);
-      });
+    connections.inference.button.addEventListener('click', function () { ping('inference', true); });
+    ailleoBadge.button.addEventListener('click', checkAilleoStatus);
+    var connectionsMenu = document.querySelector('.connections-menu');
+    connectionsMenu.addEventListener('toggle', function () {
+      if (connectionsMenu.open) checkAilleoStatus();
     });
     $('connectionClose').addEventListener('click', function () { connectionDialog.close(); });
     connectionDialog.addEventListener('close', function () {
@@ -2741,7 +2850,7 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
       if (event.data && event.data.type === 'math-practice-settings-updated') Object.keys(connections).forEach(ping);
     });
     window.addEventListener('math-practice-online-change', function () { if (hosted) ping('inference'); });
-    window.addEventListener('math-practice-services-change', function () { if (hosted) { ping('speech'); ping('decision'); } });
+    window.addEventListener('math-practice-services-change', renderAilleoStatus);
     window.addEventListener(window.MathPracticeAgreement.experimentalEvent || 'math-practice-experimental-change', function () {
       if (!experimentalEnabled()) {
         if (speechInput) speechInput.reset();
@@ -2763,7 +2872,7 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
     var edited = lastSubmitted && (els.thoughts.value.trim() !== lastSubmitted.thoughts || !answerTools.same(selectedAnswer, lastSubmitted.answer));
     var status = '';
     if (!edited && !running && feedback && feedback.mathState === 'error') status = feedback.mathError || '';
-    else if (draft && draft.touched && $('reviewNote').hidden) status = 'Draft stays in this tab until you submit.';
+    else if (draft && draft.touched && $('reviewNote').hidden) status = 'Reloading or closing this tab clears unsubmitted work.';
     if (els.submissionNote.textContent !== t(status)) uiText(els.submissionNote, status);
   }
   function cancelRun() {
@@ -2886,7 +2995,7 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
     canBrowse: function () { return BANKS.some(function (b) { return b.id === BANK.id ? b.questions.length > 1 : b.questions.length > 0; }); },
     browse: function () { $('problemPicker').open = true; selectPickerTab('topic', true); },
     context: function () {
-      if (!currentQuestion || BANK.supplemental) return null;
+      if (!currentQuestion || BANK.supplemental || answerTools.isStaticPractice(currentQuestion, BANK.id) || answerTools.isSelfReview(currentQuestion)) return null;
       var answer = lastSubmitted?.question === currentQuestion ? lastSubmitted.answer : notebook[currentQuestion.id]?.last?.answer;
       var scored = answerTools.hasAnswer(answer) && ['correct', 'wrong', 'partial'].includes(answerTools.classify(currentQuestion, answer));
       return {question: currentQuestion, bank: BANK.id, scored,
@@ -2899,7 +3008,7 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
     question: function () { return currentQuestion; }, answer: function () { return selectedAnswer; },
     bank: questionServiceBank,
     layer: function () { return practicePath && !BANK.supplemental ? practicePath.layer() : 'ailleo'; },
-    curriculumNodeId: function () { return practicePath && !BANK.supplemental ? hosted ? practicePath.nodeId(currentQuestion && currentQuestion.id) : practicePath.nodeId() : null; },
+    curriculumNodeId: function () { return practicePath && !BANK.supplemental ? practicePath.nodeId(currentQuestion && currentQuestion.id) : null; },
     draft: els.thoughts, note: els.submissionNote, panel: els.panel, panelStatus: els.panelStatus,
     results: els.resultsBody, announce: els.announcement, el: el, percent: fmtPct, typeset: typeset,
     connection: setConnection, collapse: setCollapsed, setRunning: setRunning, saveDraft: saveDraft, saveContext: saveContext,
@@ -2913,8 +3022,8 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
   speechInput = new window.MathPracticeSpeech({
     question: function () { return currentQuestion; }, bank: questionServiceBank,
     record: $("speechRecord"), recordLabel: $("speechRecordLabel"), recordTime: $("speechRecordTime"), recordProgress: $("speechRecordProgress"), cancel: $("speechCancel"), retry: $("speechRetry"), status: $("speechStatus"), draft: els.thoughts,
-    isEnabled: function () { return !!currentQuestion; },
-    isConfigured: function () { return experimentalEnabled() && connections.speech.configured === true; },
+    isEnabled: function () { return !!currentQuestion && !answerTools.isStaticPractice(currentQuestion, questionServiceBank()); },
+    isConfigured: function () { return experimentalEnabled() && connections.speech.configured === true && !answerTools.isStaticPractice(currentQuestion, questionServiceBank()); },
     isAssessing: function () { return running; },
     onState: updateSubmitControl,
     onDraft: function () { saveDraft(true); updateSubmissionNote(); },
@@ -2922,20 +3031,26 @@ footer { border-top: 1px solid var(--hairline); text-align: left; padding-top: 1
   });
   initPool();
   if (window.MathPracticeCurriculumPath) practicePath = new window.MathPracticeCurriculumPath({
+    prepareQuestions: prepareTopicQuestions,
     question: function (id) { return questionIndex[id] && questionIndex[id].question; },
     title: questionTitle,
-    select: function (q) { goToQuestion(q).then(focusQuestion); },
+    select: function (q) { return goToQuestion(q, true).then(function (loaded) { focusQuestion(loaded); return loaded; }); },
+    navigationChanged: updatePracticeNavigation,
     changed: function () {
+      updatePracticeNavigation();
       if (practiceRecommendations) practiceRecommendations.refresh();
       if (feedback) feedback.revisionChanged(); saveDraft(); updateSubmissionNote();
     }
   });
   var route = new URLSearchParams(location.search);
   var linkedId = route.get('problem'), linkedBankId = route.get('bank');
-  var linkedBank = supplementalBankForQuestion(linkedId) || supplementalBanks.get(linkedBankId) || (linkedBankId === 'other' ? otherBank : null);
-  if (linkedBank || !window.matchMedia?.('(max-width: 620px)').matches) $('problemPicker').open = true;
+  var linkedBank = supplementalBankForQuestion(linkedId) || supplementalBanks.get(linkedBankId) ||
+    (linkedBankId === 'other' ? otherBank : BANKS.concat(customBanks).find(function (bank) { return bank.id === linkedBankId; }));
+  $('problemPicker').open = true;
   if (linkedId && questionIndex[linkedId]) goToQuestion(questionIndex[linkedId].question);
   else if (linkedBank) chooseSource(linkedBank, linkedId, true);
+  else if (linkedId) setPoolHint('This problem is unavailable. Choose another problem from the question bank.');
+  else if (linkedBankId) setPoolHint('This question bank is unavailable. Choose another bank.');
   Object.keys(connections).forEach(ping);
 })();
 </script>

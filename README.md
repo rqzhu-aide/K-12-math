@@ -2,7 +2,7 @@
 
 [![Knowledge graph 1.0.0](https://img.shields.io/badge/Knowledge_graph-1.0.0-245984)](https://github.com/rqzhu-aide/K-12-math/blob/main/database/knowledge-graph/source/metadata.json)
 [![Question Bank 2.1.0](https://img.shields.io/badge/Question_Bank-2.1.0-427354)](https://github.com/rqzhu-aide/K-12-math/releases/tag/ailleo-question-bank-v2.1.0)
-[![Online Math Practice 2.3.3](https://img.shields.io/badge/Online_Math_Practice-2.3.3-625395)](https://math-practice.ailleo.net/build-info.json)
+[![Online Math Practice 2.3.4](https://img.shields.io/badge/Online_Math_Practice-2.3.4-625395)](https://math-practice.ailleo.net/build-info.json)
 
 **Ailleo Question Bank 2.1.0** brings together **18,789 questions from nine sources**, each with a worked solution. [Practice free online](https://math-practice.ailleo.net/) · [Browse the question bank directory](database/QUESTION_BANKS.md) · [Download the full question bank (ZIP)](https://github.com/rqzhu-aide/K-12-math/releases/download/ailleo-question-bank-v2.1.0/ailleo-question-bank-2.1.0.zip)
 

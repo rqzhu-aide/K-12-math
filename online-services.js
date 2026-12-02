@@ -14,7 +14,7 @@
   const MAX_GAP_DAYS = 1826.25;
   const messages = {
     unconfigured: 'Ailleo’s server connection is not ready yet.',
-    permission: 'In Settings, open Ailleo Math Practice Service and choose Agree and enable.',
+    permission: 'In Settings, open Ailleo Math Practice Service. Read the service agreement and agree at the end to turn it on.',
     consent_required: 'Review the agreement in Settings under Ailleo Math Practice Service, then try again.',
     notice_outdated: 'The service agreement changed. Review it in Settings before trying again.',
     unauthorized: 'Your Ailleo service session ended. Try again to start a new session.',
@@ -36,7 +36,7 @@
   };
   if (window.MathPracticeLanguage) window.MathPracticeLanguage.register({
     [messages.unconfigured]: 'Ailleo 的服务器连接尚未准备好。',
-    [messages.permission]: '请在设置中打开“Ailleo 数学练习服务”，然后选择“同意并开启”。',
+    [messages.permission]: '请在设置中打开“Ailleo 数学练习服务”，阅读服务协议并在文末确认同意，即可开启服务。',
     [messages.consent_required]: '请在设置中的“Ailleo 数学练习服务”下阅读协议，然后重试。',
     [messages.notice_outdated]: '服务协议已更新。请先在设置中查看，然后重试。',
     [messages.unauthorized]: 'Ailleo 服务会话已结束。请重试以开始新会话。',
@@ -100,15 +100,34 @@
     const owner = ownerWindow();
     if (!owner.__mathPracticeOptionalServices) owner.__mathPracticeOptionalServices = new Map();
     const key = configuration().baseUrl + '|' + notice();
-    if (!owner.__mathPracticeOptionalServices.has(key)) owner.__mathPracticeOptionalServices.set(key, {tail: Promise.resolve(), health: {speech: null, decision: null}});
+    if (!owner.__mathPracticeOptionalServices.has(key)) {
+      owner.__mathPracticeOptionalServices.set(key, {tail: Promise.resolve(), health: {speech: null, decision: null}, roleChecks: {}});
+    }
     return owner.__mathPracticeOptionalServices.get(key);
   }
   function roleName(role) { if (!ROLES.includes(role)) throw failure('bad_request'); return role; }
+  function previewStatusRoute(role) {
+    const preview = window.MATH_PRACTICE_HOSTED?.servicePreview;
+    if (!preview || !['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname)) return '';
+    const path = '/preview/status/' + role;
+    return preview.statusRoutes?.[role] === path ? path : '';
+  }
   function status(role) {
     roleName(role);
-    const configured = configuration().configured, enabled = Boolean(currentGrant()), available = shared().health[role];
-    return {configured, enabled, available,
+    const configured = configuration().configured, enabled = Boolean(currentGrant());
+    const health = shared().health[role], available = health === 'unverified' ? false : health;
+    return {configured, enabled, available, canCheck: configured || Boolean(previewStatusRoute(role)),
       state: !configured ? 'unconfigured' : !enabled ? 'off' : available === null ? 'unchecked' : available ? 'ready' : 'unavailable'};
+  }
+  function bundleStatus() {
+    const canCheck = configuration().configured || ROLES.every(role => Boolean(previewStatusRoute(role)));
+    if (!canCheck) return {state: 'unconfigured', canCheck};
+    const state = shared();
+    if (state.bundleCheck) return {state: 'checking', canCheck};
+    const {speech, decision} = state.health;
+    if (speech === 'unverified' || decision === 'unverified') return {state: 'unverified', canCheck};
+    if (speech === null || decision === null) return {state: 'unchecked', canCheck};
+    return {state: speech && decision ? 'reachable' : speech || decision ? 'partial' : 'unavailable', canCheck};
   }
   function route(path) {
     const config = configuration();
@@ -149,14 +168,40 @@
   }
   async function check(role) {
     roleName(role);
+    const state = shared();
+    if (state.roleChecks[role]) return state.roleChecks[role];
     const path = deployment().statusRoutes && deployment().statusRoutes[role] || '/api/status/' + role;
     // The public gateway exposes these health routes without a session token.
     try {
-      const value = await request(route(path), {method: 'GET'}, null, 15000);
-      if (!value || typeof value.available !== 'boolean') throw failure('response');
-      shared().health[role] = value.available; changed();
-      return {available: value.available, checked: clean(value.checked), model: clean(value.model)};
-    } catch (error) { shared().health[role] = false; changed(); throw error; }
+      const url = configuration().configured ? route(path) : previewStatusRoute(role);
+      if (!url) throw failure('unconfigured');
+      state.roleChecks[role] = request(url, {method: 'GET'}, null, 15000).then(value => {
+        if (!value || typeof value.available !== 'boolean') throw failure('response');
+        state.health[role] = value.available;
+        return {available: value.available, checked: clean(value.checked), model: clean(value.model)};
+      });
+      return await state.roleChecks[role];
+    } catch (error) {
+      state.health[role] = 'unverified';
+      throw error;
+    } finally {
+      delete state.roleChecks[role];
+      changed();
+    }
+  }
+  function checkBundle() {
+    const current = bundleStatus();
+    if (!current.canCheck) return Promise.resolve(current);
+    const state = shared();
+    if (state.bundleCheck) return state.bundleCheck;
+    state.bundleCheck = Promise.allSettled(ROLES.map(check)).then(() => {
+      delete state.bundleCheck;
+      const result = bundleStatus();
+      changed();
+      return result;
+    });
+    changed();
+    return state.bundleCheck;
   }
   function loadSession() {
     let value = {};
@@ -292,7 +337,12 @@
     if (typeof question.question !== 'string') throw failure('metadata');
     return {id: question.id, bank, release, text: question.question, choices};
   }
+  function requireModelPractice(question, bank) {
+    const Answers = window.MathPracticeAnswers;
+    if (Answers.isStaticPractice(question, bank)) throw failure('static_practice', Answers.staticPracticeMessage);
+  }
   async function transcribe(audio, question, options = {}) {
+    requireModelPractice(question, options.bank);
     assertPermission();
     const context = questionMetadata(question, options.bank);
     if (!audio || audio.type !== 'audio/wav' || !Number.isFinite(audio.size) || audio.size > 2000000 || audio.size < 44) throw failure('bad_audio');
@@ -327,6 +377,7 @@
     });
   }
   async function learningSignals(input, options = {}) {
+    requireModelPractice(input.question, input.bank);
     assertPermission();
     const context = questionMetadata(input.question, input.bank), transcript = input.transcript;
     if (typeof transcript !== 'string' || !transcript.trim() || transcript.length > 12000) throw failure('bad_request');
@@ -381,5 +432,5 @@
         alternateQuestionId != null && !validId(alternateQuestionId)) throw failure('response');
     return value;
   }
-  window.MathPracticeServices = {config: configuration, status, check, transcribe, learningSignals, recommendation};
+  window.MathPracticeServices = {config: configuration, status, check, bundleStatus, checkBundle, transcribe, learningSignals, recommendation};
 })();

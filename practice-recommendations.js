@@ -99,7 +99,10 @@
 
   function setup(o) {
     const agreement = window.MathPracticeAgreement;
-    const grant = () => agreement?.experimentalGrant?.() || '';
+    const grant = () => {
+      if (o.hosted && !window.MathPracticeServices?.config?.().configured) return '';
+      return agreement?.experimentalGrant?.() || '';
+    };
     const {panel, button, heading, reference, status, open, pause, alternate, resume} = o;
     const language = window.MathPracticeLanguage;
     language?.register(copy);
@@ -217,9 +220,9 @@
       panel.hidden = !ctx?.question || ctx.scored === false || !currentGrant || !banks.includes(ctx.bank) || location.protocol === 'file:';
       render();
     }
-    function record(question, bank, answer, {answerChanged, revisionId} = {}) {
+    function record(question, bank, answer, {answerChanged, revisionId, assistance} = {}) {
       const submissionGrant = grant();
-      if (!submissionGrant || !banks.includes(bank)) return;
+      if (!submissionGrant || !banks.includes(bank) || assistance === 'solution') return;
       const outcome = outcomes[o.classify(question, answer)];
       if (!outcome) return;
       const questionId = question.id, day = today();

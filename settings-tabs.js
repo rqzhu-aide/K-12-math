@@ -21,6 +21,7 @@
       tabs[key].tabIndex = active ? 0 : -1;
       panels[key].hidden = !active;
     }
+    window.dispatchEvent(new window.Event('math-practice-settings-tab'));
   }
   function activate(name) {
     select(name);

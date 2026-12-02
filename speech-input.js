@@ -189,7 +189,9 @@
       capture.node.port.postMessage('stop');
     }
     async upload(serial) {
-      if (!this.configured() || !this.audio || serial !== this.serial || this.state === 'transcribing') return;
+      if (!this.configured() || !this.options.isEnabled() || !this.audio || serial !== this.serial || this.state === 'transcribing') return;
+      const question = this.options.question(), bank = this.options.bank();
+      if (window.MathPracticeAnswers.isStaticPractice(question, bank)) return;
       if (this.audio.size < 3244) { this.audio = null; this.state = 'error'; this.sync('That recording was too short. Speak for a moment, then stop.'); return; }
       const controller = new AbortController(); this.request = controller;
       this.state = 'transcribing'; this.sync('Transcribing your recording. Your draft stays editable; review the added text before submitting.');
@@ -197,9 +199,10 @@
       try {
         let reply;
         if (window.MATH_PRACTICE_HOSTED) {
-          reply = await window.MathPracticeServices.transcribe(this.audio, this.options.question(), {signal: controller.signal, bank: this.options.bank()});
+          reply = await window.MathPracticeServices.transcribe(this.audio, question, {signal: controller.signal, bank});
         } else {
-          const response = await fetch('/api/transcription', {method: 'POST', headers: {'Content-Type': 'audio/wav'}, body: this.audio, signal: controller.signal});
+          const query = new URLSearchParams({question_id: question.id, bank});
+          const response = await fetch('/api/transcription?' + query, {method: 'POST', headers: {'Content-Type': 'audio/wav'}, body: this.audio, signal: controller.signal});
           try { reply = JSON.parse(await response.text()); } catch (_) { throw new Error('Transcription returned an unreadable response. Check the local launcher and try again.'); }
           if (!response.ok) throw new Error(reply && reply.error && reply.error.message || 'Transcription failed. Check the speech connection in Settings, then retry.');
         }

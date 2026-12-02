@@ -10,11 +10,9 @@
     'Requests go directly to your provider under its data policy. This browser keeps your API key for this tab’s session. Test Connection sends a text-only sample and may use API credits.': '请求会直接发送给所选服务商，数据处理遵循其政策。浏览器仅在当前标签页的会话中保留 API 密钥。测试连接时只发送文字示例，可能消耗 API 额度。',
     'Fetch models': '获取模型列表',
     'ChatGPT account sign-in is forthcoming.': '网页版将支持使用 ChatGPT 账号登录。',
-    'Check connection': '检查连接', 'Checking…': '正在检查…',
+    'Service connection': '服务连接', 'Check connection': '检查连接',
     'Connection checks send no audio or practice data.': '检查连接时不会发送录音或练习数据。',
-    'Server setup pending': '服务器尚未接入',
-    'Reachable': '可连接', 'Unavailable': '暂不可用', 'Not checked': '尚未检查',
-    'The service connection could not be checked. Try again.': '无法检查服务连接，请重试。',
+    'This preview can check the live service. To use it for practice, open the live website.': '此预览可检查正式网站的服务连接。要在练习中使用该服务，请打开正式网站。',
     'Online tutor settings could not load. Reload this page to try again.': '在线辅导设置加载失败。请重新加载本页面后重试。',
     'Enter the provider API URL.': '请输入服务商 API 网址。', 'Enter a valid HTTP or HTTPS URL.': '请输入有效的 HTTP 或 HTTPS 网址。',
     'Enter a model name.': '请输入模型名称。',
@@ -32,7 +30,7 @@
   const say = (id, value, state) => text($(id), value, state);
   const t = value => language ? language.t(value) : value;
   let working = false;
-  let saved = '', passed = '';
+  let saved = '', passed = '', keyProvider = '';
   const formControls = [...$('inferenceForm').querySelectorAll('input, button')];
   const snapshot = () => ({method: 'api', baseUrl: $('inferenceBases').value.trim(), apiKey: $('inferenceKey').value,
     model: $('inferenceModel').value.trim()});
@@ -52,47 +50,62 @@
     if (window.parent !== window) window.parent.postMessage({type: 'math-practice-settings-updated'}, window.location.origin);
   }
   const services = window.MathPracticeServices;
-  const serviceRoles = ['speech', 'decision'];
-  const serviceChecking = {speech: false, decision: false};
-  const serviceErrors = {speech: '', decision: ''};
-  const serviceCheckButton = role => $(role === 'speech' ? 'checkSpeech' : 'checkDecision');
-  function renderServices() {
-    for (const role of serviceRoles) {
-      const status = services.status(role);
-      const check = serviceCheckButton(role);
-      check.disabled = !status.configured || serviceChecking[role];
-      check.setAttribute('aria-busy', String(serviceChecking[role]));
-      let label = 'Not checked', state = '';
-      if (!status.configured) label = 'Server setup pending';
-      else if (serviceChecking[role]) label = 'Checking…';
-      else if (status.available === false) label = 'Unavailable';
-      else if (status.available === true) { label = 'Reachable'; state = 'ok'; }
-      say(role + 'Badge', label, state);
-      say(role + 'Status', serviceErrors[role], serviceErrors[role] ? 'error' : '');
-    }
+  const preview = window.MATH_PRACTICE_HOSTED?.servicePreview;
+  const serviceBadges = {
+    unchecked: ['Not checked'], checking: ['Checking...'], reachable: ['Reachable', 'ok'],
+    partial: ['Partially available', 'warning'], unavailable: ['Unavailable', 'error'],
+    unverified: ['Could not verify', 'warning'], unconfigured: ['Not configured']
+  };
+  let checkedOnOpen = false;
+  const serviceCheckButton = $('checkService');
+  function renderService() {
+    const {state, canCheck} = services.bundleStatus();
+    const checking = state === 'checking';
+    serviceCheckButton.disabled = !canCheck || checking;
+    serviceCheckButton.setAttribute('aria-busy', String(checking));
+    const [label, tone] = serviceBadges[state];
+    say('serviceBadge', label, tone);
   }
-  async function checkService(role) {
-    if (serviceChecking[role] || !services.config().configured) return;
-    serviceChecking[role] = true; serviceErrors[role] = ''; renderServices();
-    try { await services.check(role); }
-    catch (error) { serviceErrors[role] = safeMessage(error || 'The service connection could not be checked. Try again.'); }
-    finally { serviceChecking[role] = false; renderServices(); notify(); }
+  function checkService() {
+    if ($('servicePanel').hidden || $('serviceConnections').hidden || !services.bundleStatus().canCheck) return;
+    return services.checkBundle().then(renderService);
   }
   if (services) {
-    renderServices();
-    for (const role of serviceRoles) {
-      serviceCheckButton(role).addEventListener('click', () => checkService(role));
+    if (preview) $('previewLiveSettings').href = preview.liveSettingsURL;
+    serviceCheckButton.addEventListener('click', checkService);
+    function checkWhenVisible() {
+      renderService();
+      const enabled = window.MathPracticeAgreement.experimentalEnabled();
+      if (!enabled) checkedOnOpen = false;
+      if ($('servicePanel').hidden || $('serviceConnections').hidden) return;
+      const {state, canCheck} = services.bundleStatus();
+      if (!canCheck || (state !== 'checking' && (!enabled || checkedOnOpen))) return;
+      checkedOnOpen = enabled;
+      checkService();
     }
-    window.addEventListener('pageshow', renderServices);
+    window.addEventListener('math-practice-services-change', renderService);
+    window.addEventListener('pageshow', checkWhenVisible);
+    window.addEventListener('math-practice-settings-tab', checkWhenVisible);
+    window.addEventListener(window.MathPracticeAgreement.experimentalEvent, checkWhenVisible);
+    checkWhenVisible();
   }
   function edited(event) {
     if (working) return;
     passed = '';
+    if (event.target.id === 'inferenceKey') keyProvider = '';
+    if (event.target.id === 'inferenceBases' && keyProvider && !api.sameProvider(keyProvider, snapshot().baseUrl)) {
+      $('inferenceKey').value = '';
+      keyProvider = '';
+    }
     if (event.target.id !== 'inferenceModel') {
       $('inferenceModelNames').replaceChildren();
       say('modelListStatus', '');
     }
-    say('inferenceResult', identity() === saved ? '' : 'You have unsaved connection settings.');
+    const {needsKey, message} = api.status();
+    const keyNeeded = needsKey && api.sameProvider(api.getSettings().baseUrl, snapshot().baseUrl);
+    keyPlaceholder(keyNeeded);
+    if (identity() !== saved) say('inferenceResult', 'You have unsaved connection settings.');
+    else say('inferenceResult', keyNeeded ? message : '', keyNeeded ? 'error' : '');
     for (const input of formControls) input.removeAttribute('aria-invalid');
   }
   function invalid(id, message) {
@@ -139,8 +152,14 @@
     if (working || !validate(true)) return;
     const value = snapshot(); busy(true); say('saveInference', 'Saving…');
     try {
-      await api.saveSettings(value); saved = identity(value); notify();
-      say('inferenceResult', passed === saved ? 'Settings saved. Text test passed.' : 'Settings saved. Test the connection before practicing.', 'ok');
+      await api.saveSettings(value);
+      saved = identity(value);
+      keyProvider = value.apiKey ? value.baseUrl : '';
+      notify();
+      const {needsKey, message} = api.status();
+      keyPlaceholder(needsKey);
+      if (needsKey) say('inferenceResult', () => t('Settings saved.') + ' ' + t(message), 'error');
+      else say('inferenceResult', passed === saved ? 'Settings saved. Text test passed.' : 'Settings saved. Test the connection before practicing.', 'ok');
     } catch (error) { say('inferenceResult', safeMessage(error), 'error'); $('inferenceResult').focus(); }
     finally { busy(false); say('saveInference', 'Save Settings'); }
   }
@@ -148,13 +167,32 @@
   $('inferenceForm').addEventListener('submit', save);
   $('testInference').addEventListener('click', test);
   $('fetchModels').addEventListener('click', fetchModels);
-  try {
-    if (!api) throw new Error();
+  function keyPlaceholder(required) {
+    const input = $('inferenceKey'), placeholder = required ? '' : 'Optional';
+    if (language) language.bindAttribute(input, 'placeholder', placeholder);
+    else input.setAttribute('placeholder', placeholder);
+  }
+  function loadSettings() {
     const settings = api.getSettings();
+    if ($('inferenceBases').value !== settings.baseUrl) {
+      $('inferenceModelNames').replaceChildren();
+      say('modelListStatus', '');
+    }
     for (const [id, key] of [['inferenceBases', 'baseUrl'], ['inferenceKey', 'apiKey'], ['inferenceModel', 'model']]) {
       $(id).value = settings[key] || '';
     }
-    saved = identity(); passed = api.status().ready === true ? saved : '';
+    const {ready, needsKey, message} = api.status();
+    saved = identity();
+    passed = ready ? saved : '';
+    keyProvider = settings.apiKey ? settings.baseUrl : '';
+    keyPlaceholder(needsKey);
     if (passed) say('inferenceResult', 'Text test passed.', 'ok');
+    else say('inferenceResult', needsKey ? message : '', needsKey ? 'error' : '');
+  }
+  try {
+    loadSettings();
+    window.addEventListener('math-practice-online-change', () => {
+      if (!working && identity() === saved) loadSettings();
+    });
   } catch (_) { busy(true); say('inferenceResult', 'Online tutor settings could not load. Reload this page to try again.', 'error'); }
 }());
